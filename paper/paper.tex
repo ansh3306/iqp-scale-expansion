@@ -1,0 +1,934 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\setstretch{1.05}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools,bm}
+\usepackage{microtype}
+\setlength{\emergencystretch}{4em}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\graphicspath{{figures/}}
+\usepackage{enumitem}
+\setlist{nosep}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+\usepackage[section]{placeins}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\RKHS}{\mathcal{H}_K}
+\newcommand{\Qset}{\mathcal{Q}_0}
+\newcommand{\Ginf}{G_\infty}
+\newcommand{\Gperp}{G_\infty^{\perp}}
+\newcommand{\Kinf}{K_\infty}
+\newcommand{\Tor}{\mathbb{T}}
+
+\AddToHook{env/proposition/begin}{\crefalias{theorem}{proposition}}
+\AddToHook{env/lemma/begin}{\crefalias{theorem}{lemma}}
+\AddToHook{env/corollary/begin}{\crefalias{theorem}{corollary}}
+\AddToHook{env/definition/begin}{\crefalias{theorem}{definition}}
+\AddToHook{env/remark/begin}{\crefalias{theorem}{remark}}\title{\textbf{Random-Phase Limits of Quadratic IQP Fidelity Kernels under Gaussian Scale Expansion: Exact Moments, Predictor Energy and Asymptotic Risk}}
+\author{\textbf{Ansh Droch}\\
+\small School of Mathematical Sciences, National Institute of Science Education and Research (NISER),\\
+\small An OCC of Homi Bhabha National Institute, Jatni 752050, Odisha, India\\
+\small \texttt{ansh.droch@niser.ac.in}}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fidelity quantum kernels are known to concentrate exponentially in the number of qubits for deep or highly expressive circuits. We study a distinct mechanism that already occurs for a fixed shallow circuit: expansion of the covariate covariance at deployment. For the nearest-neighbour quadratic IQP feature map with phases $\alpha x_j z_j$ and $\beta x_j x_{j+1} z_j z_{j+1}$ we prove that, as the minimum eigenvalue $\lambda_{\min}(\tilde\Sigma)$ of the Gaussian test covariance diverges at fixed qubit count $n$, the kernel vector between a test point and any fixed training points converges in law to an explicit \emph{random-phase} variable: the squared modulus of a normalised sum of $2^n$ phases driven by $2n-1$ independent uniform angles on $\Tor^{2n-1}$. The limiting kernel is not a collapse to a constant. Its mean is $2^{-n}$; its second moment is $|\Qset(\beta)|/16^n\approx1.207\,(0.3018)^n$, where $|\Qset(\beta)|=2^{n-1}[(1+\sqrt2)^{n+1}+(1-\sqrt2)^{n+1}]$---a transfer-matrix count extended here to arbitrary interaction graphs $G$, where $|\Qset(G)|/2^n$ is the partition function of the two-type Widom--Rowlinson model and evaluates to half-companion Pell numbers on the path---against $(3/8)^n$ for $\beta=0$ and $2/(2^n(2^n+1))$ for Haar-random states. For $\beta>0$, non-asymptotic absolute error bounds are governed by $\max\{e^{-2\alpha^2\lambda_{\min}(\tilde\Sigma)},(1+4\beta^2\lambda_{\min}(\tilde\Sigma)^2)^{-1/2}\}$ (with exponent $-2n\alpha^2\lambda_{\min}(\tilde\Sigma)$ for the path first moment), independent of $n$ on every interaction graph, and decay purely exponentially when $\beta=0$. For a fixed trained predictor $\hat f=\hat b+\sum_i a_i K(\cdot,x_i)$, the kernel energy converges to $\bm a^\top\Ginf\bm a\le 2^{-n}\|f_{\bm a}\|_{\RKHS}^2$, and the asymptotic risk against a scale-equivariant target $g_0$ equals $\Var g_0+(\E g_0-\hat b-2^{-n}\sum_i a_i)^2+\bm a^\top\Gperp\bm a$. No post-hoc reweighting of the dual vector, and in particular no spectral filter on the training Gram matrix, can asymptotically beat the optimal constant predictor $\E g_0$, whether or not an unpenalized intercept is fitted. Classical periodic Random Fourier Feature kernels exhibit an analogous torus random-phase collapse ($G_\infty^{\rm RFF}=\frac{1}{2D}\mathbf K_{\rm RFF}$), isolating the Widom--Rowlinson phase-collision structure as the IQP-specific feature. Scale conditioning diagonal circuits is an exact pullback of classical standardisation. On a controlled $n=8$ benchmark (40 seeds, scale ratio 2.2), static QKRR without an intercept degrades from an in-distribution MSE of 0.171 to 0.272 (approaching asymptotic risk 0.323); adding an unpenalized intercept removes most of the mean-shrinkage penalty, lowering OOD MSE to 0.229 (indistinguishable from the mean predictor 0.230 and approaching intercepted asymptotic risk 0.254). Post-hoc spectral filters change OOD MSE by at most 6\% on the misspecified target (and worsen the well-specified target by up to 18\%); standardisation restores OOD error to the in-distribution level (0.174); and with joint 2D cross-validation over bandwidth and regularisation (with intercept), standardised RBF ridge regression slightly beats adaptive QKRR on the misspecified target (0.108 vs.\ 0.112, 3.2\%), whereas adaptive QKRR leads on the well-specified RKHS target (0.297 vs.\ 0.317), while untuned gradient-boosted trees achieve the lowest OOD error on the misspecified target and nominally lowest on the RKHS target (Holm $p=0.052$). We claim no quantum advantage and report no real-market experiments.
+\end{abstract}
+\hrule
+\vspace{0.8em}
+
+%==============================================================================
+\section{Introduction}\label{sec:intro}
+Quantum kernel methods map a covariate $x\in\R^n$ to an $n$-qubit pure state $|\psi(x)\rangle=U_\Phi(x)|0\rangle^{\otimes n}$ and use the fidelity kernel $K(x,x')=|\langle\psi(x')\mid\psi(x)\rangle|^2$ in kernel ridge regression (QKRR) \cite{havlicek2019,schuld2019}. A central obstacle is exponential concentration: under high expressivity, entanglement, global measurements or noise, kernel values between distinct inputs concentrate around a constant as $n$ grows \cite{thanasilp2024}. Related lines of work study bandwidth selection \cite{shaydulin2022,canatar2023}, training of embedding kernels \cite{hubregtsen2022}, the role of data \cite{huang2021} and inductive bias \cite{kubler2021}.
+
+This paper isolates a mechanism that does not require depth or expressivity: \emph{covariate scale expansion}. Gates encode covariates as rotation angles, so if the test covariates are more dispersed than the training covariates, phase angles wrap around the circle many times and the kernel between a test point and any training point behaves like a random-phase average. Scale expansion is a classical form of covariate shift \cite{shimodaira2000} and arises whenever a model trained in a calm regime is deployed in a volatile one. Unlike global bandwidth rescaling of both training and test inputs \cite{shaydulin2022,canatar2023}, test-only scale expansion induces an asymmetric phase mismatch against fixed training points.
+
+\paragraph{Contributions.} All results concern the quadratic IQP feature map of \cref{sec:setup} (arbitrary interaction graphs are treated in \cref{sec:graphs}).
+\begin{enumerate}
+\item \textbf{Random-phase limit law, general covariances and interaction graphs (\cref{thm:moments,thm:law,prop:graphs}).} For any Gaussian test law $\mathcal N(0,\tilde\Sigma)$ with $\lambda_{\min}(\tilde\Sigma)\to\infty$ at fixed $n$, $(K(X,x_i))_{i=1}^N$ converges in distribution to $(F(\Omega-\Theta(x_i)))_{i=1}^N$ with $\Omega$ uniform on $\Tor^{2n-1}$. Limiting moments are stationary-phase counts: $\E K\to 2^{-n}$ and $\E K^2\to |\Qset(\beta)|/16^n$ in closed form, with $n$-independent non-asymptotic absolute error bounds governed (for $\beta>0$) by $\max\{e^{-2\alpha^2\lambda_{\min}(\tilde\Sigma)},(1+4\beta^2\lambda_{\min}(\tilde\Sigma)^2)^{-1/2}\}$ on arbitrary interaction graphs (with the sharper $e^{-2n\alpha^2\lambda_{\min}(\tilde\Sigma)}$ linear-phase term for the path first moment; \cref{lem:sv,thm:moments}). For arbitrary interaction graphs $G$, $|\Qset(G)|=2^n\sum_{U\subseteq[n]}2^{\kappa(G[U])}$ identifies $|\Qset(G)|/2^n$ with the partition function of the two-type Widom--Rowlinson model (half-companion Pell numbers on the path) and proves that graph locality---not entanglement alone---separates the path limit from Haar-random fidelities.
+\item \textbf{Predictor energy, intercepted asymptotic risk and post-hoc filters (\cref{thm:energy,prop:loewner,thm:orth,cor:filters}).} For any fixed training points, dual weights $\bm a$ and optional intercept $\hat b$, $\E f_{\bm a}(X)^2\to\bm a^\top\Ginf\bm a\le 2^{-n}\|f_{\bm a}\|_{\RKHS}^2$ and $\E(\hat b+f_{\bm a}(X)-f_0(X))^2\to\Var g_0+(\E g_0-\hat b-c_{\bm a})^2+\bm a^\top\Gperp\bm a$. No post-hoc reweighting of $\bm a$ (including spectral filtering of the training Gram matrix) can asymptotically beat the optimal constant predictor $\E g_0$, whether or not an unpenalized intercept is fitted.
+\item \textbf{Pullback interpretation (\cref{sec:conditioning}).} Conditioning diagonal IQP circuits on covariate scales is an exact RKHS pullback of classical standardisation, clarifying why standardisation removes shift only under scale-equivariant targets.
+\item \textbf{Controlled benchmarks and topology sweep (\cref{sec:experiments}).} Across 40 seeds on both a misspecified and a well-specified target (whose exact RKHS norm we derive in \cref{lem:rkhs}), we separate uncentered mean shrinkage from random-phase degradation via intercepted KRR, benchmark against jointly 2D cross-validated classical RBF, periodic Random Fourier Feature (RFF) kernels and gradient-boosted trees, verify the interaction-graph hierarchy from empty to complete graphs, and test a non-equivariant control (Setting~A).
+\end{enumerate}
+
+\paragraph{Scope and disclaimers.} We claim no quantum advantage; jointly 2D-tuned standardised RBF ridge regression slightly outperforms adaptive QKRR on the misspecified target (whereas 2D-tuned RFF does not), and untuned gradient-boosted trees achieve the lowest OOD error on the misspecified target and nominally lowest on the RKHS target. Our impossibility results apply to a predictor trained once at the training scale whose dual weights are modified post hoc while the circuit and test kernel vector stay fixed; retraining at the new scale, test-time importance weighting or other feature maps lie outside their scope. Our asymptotics hold for fixed $n$ and $\lambda_{\min}(\tilde\Sigma)\to\infty$; the $r=2.2$ benchmark is pre-asymptotic (\cref{sec:energy_exp}). We report no experiments on real financial data.
+
+\paragraph{Related work.} Concentration of quantum kernels is studied in \cite{thanasilp2024}; bandwidth control in \cite{shaydulin2022,canatar2023}. The RKHS of IQP feature maps as a finite trigonometric space of polynomial phases is studied in the preprint \cite{repetto2026}; we give a self-contained proof of linear independence and exact RKHS norms needed here (\cref{lem:indep,lem:rkhs}). Kernel ridge regression under covariate shift is analysed in \cite{ma2023} under bounded or square-integrable likelihood ratios; Gaussian scale expansion with $r_j\ge\sqrt2$ falls outside the square-integrable regime (\cref{sec:setup}), though we claim no transition of the kernel itself at $r=\sqrt2$. Fourier-series expressivity of quantum data encodings is analysed in \cite{schuld2021}, and output collision probabilities of random IQP circuits in the anticoncentration literature \cite{bremner2016,hangleiter2018}. The torus random-phase limit of trigonometric polynomials is a probabilistic counterpart of Bohr's mean-value theory for almost-periodic functions \cite{bohr1947}; our contribution is the exact quadratic-phase convergence rate, the graph-dependent Widom--Rowlinson collision count, and the resulting KRR risk decomposition.%==============================================================================
+\section{Setting and notation}\label{sec:setup}
+\paragraph{Notation conventions.} Throughout the paper, $z,w,p,q\in\{\pm1\}^n$ denote computational-basis spin strings, $x,x'\in\R^n$ raw covariates, $u=S^{-1}x\in\R^n$ standardised covariates, and $\Phi$ the feature-map label in $U_\Phi$.
+
+\subsection{Scale shift}
+Let $\mathcal X=\R^n$ and $\mathcal Y=\R$. In the diagonal scale-shift model, training covariates follow $x\sim\mu=\mathcal N(0,S^2)$ with $S=\diag(\sigma_1,\dots,\sigma_n)$, $\sigma_j>0$, and deployment covariates follow $X\sim\tilde\mu=\mathcal N(0,\tilde S^2)$ with $\tilde S=\diag(\tilde\sigma_1,\dots,\tilde\sigma_n)$, $r_j=\tilde\sigma_j/\sigma_j>1$, $\tilde\sigma_{\min}=\min_j\tilde\sigma_j$. The likelihood ratio is
+\begin{equation}
+w(x)=\frac{d\tilde\mu}{d\mu}(x)=\Big(\prod_{j=1}^n r_j^{-1}\Big)\exp\Big[\sum_{j=1}^n\frac{x_j^2}{2\sigma_j^2}\Big(1-\frac1{r_j^2}\Big)\Big],
+\end{equation}
+which is unbounded whenever some $r_j>1$, with $\E_\mu w^2=\prod_j(r_j\sqrt{2-r_j^2})^{-1}$ if $\max_j r_j<\sqrt2$ and $+\infty$ otherwise. Our asymptotic theorems in \cref{sec:moments,sec:energy} hold more generally for arbitrary non-diagonal Gaussian test covariances $X\sim\mathcal N(0,\tilde\Sigma)$ with $\tilde\Sigma\succ0$ and minimum eigenvalue $\lambda_{\min}:=\lambda_{\min}(\tilde\Sigma)\to\infty$ (recovering $\lambda_{\min}=\tilde\sigma_{\min}^2$ when $\tilde\Sigma=\tilde S^2$). We distinguish two conditional response models:
+\begin{itemize}
+\item \textbf{Setting A (standard covariate shift).} $P_{\rm train}(dy\mid x)=P_{\rm test}(dy\mid x)$ in raw coordinates; the regression function $f_0$ does not depend on the covariate scale.
+\item \textbf{Setting B (scale-equivariant regression).} Under covariance $\Sigma=\Sigma^{1/2}\Sigma^{1/2}$ (or diagonal $S^2$), the response depends on $x$ only through the whitened covariate $u=\Sigma^{-1/2}x$ (resp.\ $u=S^{-1}x$), so $f_{0,\Sigma}(x)=g_0(\Sigma^{-1/2}x)$ for a fixed $g_0\in L^2(\gamma_n)$, where $\gamma_n=\mathcal N(0,I_n)$.
+\end{itemize}
+\Cref{sec:moments} and \cref{sec:energy_lim} concern only the marginal law of $X$ and hold in both settings.
+
+\subsection{Quantum kernel ridge regression}
+For a real kernel $K(x,x')\in[0,1]$ with $K(x,x)=1$, let $\RKHS$ be its RKHS \cite{aronszajn1950}. Given $\{(x_i,y_i)\}_{i=1}^N$ and regularisation $\lambda>0$, the standard (uncentered) QKRR estimator is
+\begin{equation}
+\hat f=\arg\min_{f\in\RKHS}\ \frac1N\sum_{i=1}^N(y_i-f(x_i))^2+\lambda\|f\|_{\RKHS}^2=\sum_{i=1}^N a_i K(\cdot,x_i),\qquad \bm a=(\mathbf K+N\lambda I_N)^{-1}\bm y,
+\label{eq:krr}
+\end{equation}
+with Gram matrix $\mathbf K_{ij}=K(x_i,x_j)$. Because constant functions carry RKHS norm $\|1\|_{\RKHS}=2^{n/2}$ for our kernel (\cref{sec:rkhs}), \eqref{eq:krr} heavily shrinks nonzero target means at large $n$. We therefore also study \emph{intercepted} QKRR,
+\begin{equation}
+(\hat b,\hat f_{\bm a})=\arg\min_{b\in\R,\,f\in\RKHS}\ \frac1N\sum_{i=1}^N(y_i-b-f(x_i))^2+\lambda\|f\|_{\RKHS}^2,
+\label{eq:krr_int}
+\end{equation}
+whose first-order optimality conditions are $(\mathbf K+N\lambda I_N)\bm a+\hat b\mathbf 1=\bm y$ and $\mathbf 1^\top\bm a=0$, yielding $\hat f(x)=\hat b+\sum_{i=1}^N a_i K(x,x_i)$ with $\hat b=(\mathbf 1^\top(\mathbf K+N\lambda I_N)^{-1}\bm y)/(\mathbf 1^\top(\mathbf K+N\lambda I_N)^{-1}\mathbf 1)$. Throughout, $\|\bm y\|_{\mu_N}^2=\frac1N\sum_{i=1}^N y_i^2$.
+
+\subsection{Nearest-neighbour quadratic IQP kernel}
+For $\alpha>0$, $\beta\ge0$, define the diagonal $n$-qubit IQP feature state
+\begin{equation}
+|\psi(x)\rangle=2^{-n/2}\sum_{z\in\{\pm1\}^n}e^{-i\theta_z(x)}|z\rangle,\qquad \theta_z(x)=\alpha\sum_{j=1}^n x_j z_j+\beta\sum_{j=1}^{n-1}x_j x_{j+1}z_j z_{j+1}.
+\end{equation}
+For $z,w\in\{\pm1\}^n$, set $\xi_{z,w}=\alpha(z-w)\in\R^n$ and let $A_{z,w}$ be the symmetric tridiagonal matrix with zero diagonal and $(A_{z,w})_{j,j+1}=(A_{z,w})_{j+1,j}=\tfrac12(z_j z_{j+1}-w_j w_{j+1})\in\{0,\pm1\}$, so that
+\begin{equation}
+\Delta_{z,w}(x):=\theta_z(x)-\theta_w(x)=\xi_{z,w}^\top x+\beta\,x^\top A_{z,w}x,\qquad
+K(x,x')=4^{-n}\sum_{z,w}e^{-i[\Delta_{z,w}(x)-\Delta_{z,w}(x')]}.
+\label{eq:Kexpansion}
+\end{equation}
+The diagonal terms $z=w$ contribute $2^{-n}$. For $\beta=0$, $K$ reduces to the product kernel $K_{\rm sep}(x,x')=\prod_{j=1}^n\cos^2(\alpha(x_j-x'_j))$.\subsection{The RKHS of the kernel and exact norms}\label{sec:rkhs}
+Since $K(x,x')=4^{-n}\sum_{z,w}\cos\big(\Delta_{z,w}(x)-\Delta_{z,w}(x')\big)$ and the $2^n$ diagonal terms $z=w$ sum to $2^{-n}$, we have $K=2^{-n}+\sum_{z\ne w}\big(\phi^{\cos}_{z,w}\otimes\phi^{\cos}_{z,w}+\phi^{\sin}_{z,w}\otimes\phi^{\sin}_{z,w}\big)$ with $\phi^{\cos}_{z,w}=2^{-n}\cos\Delta_{z,w}$ and $\phi^{\sin}_{z,w}=2^{-n}\sin\Delta_{z,w}$. A kernel $\sum_r \phi_r\otimes\phi_r$ with finitely many real functions has RKHS $\operatorname{span}\{\phi_r\}$ and $\|f\|_{\RKHS}^2=\min\{\sum_r\vartheta_r^2 : f=\sum_r\vartheta_r\phi_r\}$ \cite{aronszajn1950}. Grouping identical unordered phases $\{\pm\Delta\}$ shows that
+\begin{equation}
+\RKHS=\operatorname{span}_{\R}\big\{1,\ \cos\Delta_{z,w},\ \sin\Delta_{z,w}:\ z\ne w\big\}.
+\label{eq:rkhs}
+\end{equation}
+
+\begin{lemma}[Exponentials of distinct polynomial phases]\label{lem:indep}
+Let $P_1,\dots,P_m$ be pairwise distinct real polynomials on $\R^n$ without constant term, and let $p_1,\dots,p_m$ be complex polynomials such that $\sum_{k=1}^m p_k(x)e^{iP_k(x)}=0$ for all $x\in\R^n$. Then $p_k\equiv0$ for every $k$. In particular, $\{e^{iP_k}\}_{k=1}^m$ is linearly independent over $\C$.
+\end{lemma}
+\begin{proof}
+We induct on $m$; the case $m=1$ is immediate since $e^{iP_1(x)}\ne0$. Suppose $m\ge2$. If $p_1\equiv0$, the claim follows directly from the induction hypothesis; assume $p_1\not\equiv0$ and let $d_1=\deg p_1\ge0$. Dividing by $e^{iP_1(x)}$ yields
+\[
+p_1(x)+\sum_{k=2}^m p_k(x)\,e^{iQ_k(x)}=0,\qquad Q_k:=P_k-P_1.
+\]
+Each $Q_k$ is a nonzero real polynomial without constant term, hence nonconstant, so $\{v\in\R^n:\partial_v Q_k\equiv0\}$ is a proper linear subspace of $\R^n$. Since $\R^n$ is not a finite union of proper subspaces, there exists $v\in\R^n$ such that $\partial_v Q_k\not\equiv0$ for all $k\ge2$. For each $k\ge2$, define the differential operator $D_k q:=\partial_v q+i q\,\partial_v Q_k$ on polynomials, so that $\partial_v(q\,e^{iQ_k})=(D_k q)\,e^{iQ_k}$. If $q\not\equiv0$, then $\deg(\partial_v q)<\deg q\le\deg(q\,\partial_v Q_k)$ (using $\deg 0=-\infty$, and noting that $\deg(\partial_v Q_k)\ge0$ even when $Q_k$ is linear), so the leading homogeneous part of $D_k q$ is nonzero and $D_k q\not\equiv0$. By induction on $r\ge1$, $q\not\equiv0$ implies $D_k^r q\not\equiv0$. Applying $\partial_v^{d_1+1}$ annihilates $p_1$ (as $\partial_v$ strictly lowers degree) and yields
+\[
+\sum_{k=2}^m \big(D_k^{d_1+1} p_k\big)(x)\,e^{iQ_k(x)}=0,
+\]
+a relation with $m-1$ pairwise distinct phases without constant term. By the induction hypothesis, $D_k^{d_1+1}p_k\equiv0$ for all $k\ge2$, whence $p_k\equiv0$ for all $k\ge2$, and therefore $p_1\equiv0$, a contradiction.
+\end{proof}
+
+By \cref{lem:indep}, the constant $1$ together with $\{\cos\Delta,\sin\Delta\}$ over distinct nonzero unordered phases $\{\pm\Delta\}$ forms an orthogonal basis of $\RKHS$: specifically, letting $M(\Delta):=\#\{(z,w):\Delta_{z,w}\in\{\Delta,-\Delta\}\}$ for any nonzero phase $\Delta$, we have $\|1\|_{\RKHS}^2=2^n$ and $\|\cos\Delta\|_{\RKHS}^2=\|\sin\Delta\|_{\RKHS}^2=4^n/M(\Delta)$. Explicitly, $\dim\RKHS=1+2U_n$, where $U_n$ is the number of distinct nonzero unordered phases $\{\pm\Delta_{z,w}\}$; enumeration gives $\dim\RKHS=13,49,185,705,2681,10193,38761$ for $n=2,\dots,8$ (against $4^8=65{,}536$).
+
+\begin{lemma}[Membership and exact RKHS norm]\label{lem:rkhs}
+Let $\beta>0$ and $n\ge2$.
+\begin{enumerate}
+\item The target $g_0(u)=\frac{0.65}{\sqrt n}\sum_{j=1}^n\cos(2\alpha u_j)+\frac{0.35}{\sqrt{n-1}}\sum_{j=1}^{n-1}\sin(2\beta u_j u_{j+1})$ does not belong to $\RKHS$.
+\item The target $g_0^{\rm rkhs}(u)=\frac1{\sqrt n}\sum_{j=1}^n\cos\big(2\alpha u_j+2\beta u_j(u_{j-1}+u_{j+1})\big)$ (with $u_0=u_{n+1}=0$) belongs to $\RKHS$, with exact norm
+\[
+\|g_0^{\rm rkhs}\|_{\RKHS}^2 = 2^{n+2}\frac{n-1}{n}.
+\]
+In particular, at $n=8$, $\|g_0^{\rm rkhs}\|_{\RKHS}^2=896$ and $\|g_0^{\rm rkhs}\|_{\RKHS}\approx29.93$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) By \eqref{eq:rkhs}, every $f\in\RKHS$ is a finite linear combination of $e^{i\nu}$ with $\nu\in\{\Delta_{z,w}\}$. Writing $g_0$ in complex exponentials gives nonzero coefficients on $e^{\pm2i\alpha u_j}$ and $e^{\pm2i\beta u_j u_{j+1}}$. By \cref{lem:indep} this representation is unique, so $g_0\in\RKHS$ would force each phase to equal some $\Delta_{z,w}$. The phase $2\alpha u_j$ requires $\xi_{z,w}=2\alpha e_j$ and $A_{z,w}=0$, i.e.\ $z$ and $w$ differ only at site $j$; since $n\ge2$, site $j$ has a neighbour $k$, giving $(A_{z,w})_{jk}=\frac12(z_j z_k-w_j w_k)=z_j z_k\ne0$, a contradiction. The phase $2\beta u_j u_{j+1}$ requires $\xi_{z,w}=0$, hence $z=w$ and $A_{z,w}=0$, again a contradiction.
+
+(2) Let $P_j(u):=2\alpha u_j+2\beta u_j(u_{j-1}+u_{j+1})$. A pair $(z,w)$ satisfies $\Delta_{z,w}=P_j$ iff $z_j=-w_j=1$, $z_k=w_k$ for $k\ne j$, and $z_k=1$ for every neighbour $k\in N(j)$ of $j$ on the path (because flipping site $j$ changes bond $\{j,k\}$ by $2z_j z_k u_j u_k$, which equals $2u_j u_k$ iff $z_k=1$). The remaining $n-|N[\{j\}]|$ spins are free, giving $2^{n-|N[\{j\}]|}$ pairs with $\Delta_{z,w}=P_j$, and equally many reversed pairs $(w,z)$ with $\Delta_{w,z}=-P_j$. Hence $M(P_j)=2^{n+1-|N[\{j\}]|}$, which equals $2^{n-1}$ for the two endpoints $j\in\{1,n\}$ ($|N[\{j\}]|=2$) and $2^{n-2}$ for the $n-2$ interior sites ($|N[\{j\}]|=3$). Since the $n$ unordered phases $\{\pm P_j\}$ are pairwise distinct, \cref{lem:indep} implies orthogonality in $\RKHS$, so
+\[
+\|g_0^{\rm rkhs}\|_{\RKHS}^2 = \frac1n\sum_{j=1}^n \frac{4^n}{M(P_j)} = \frac1n\Big(2\cdot\frac{4^n}{2^{n-1}}+(n-2)\frac{4^n}{2^{n-2}}\Big)=2^{n+2}\frac{n-1}{n}.\qedhere
+\]
+\end{proof}%==============================================================================
+\section{Exact scale-expansion limits of the kernel}\label{sec:moments}
+
+\begin{lemma}[Gaussian quadratic-phase integral]\label{lem:gauss}
+Let $Z\sim\mathcal N(0,I_n)$, $v\in\R^n$, $W\in\R^{n\times n}$ symmetric and $\beta\in\R$. Then
+\[
+\E\,e^{-i(v^\top Z+\beta Z^\top W Z)}=\det(I_n+2i\beta W)^{-1/2}\exp\!\Big(-\tfrac12 v^\top(I_n+2i\beta W)^{-1}v\Big),
+\]
+where $\det(\cdot)^{-1/2}=\prod_k(1+2i\beta\omega_k)^{-1/2}$ uses principal roots over the eigenvalues $\omega_k$ of $W$. In particular,
+\begin{equation}
+\Big|\E\,e^{-i(v^\top Z+\beta Z^\top W Z)}\Big|=\det(I_n+4\beta^2 W^2)^{-1/4}\exp\!\Big(-\tfrac12 v^\top(I_n+4\beta^2 W^2)^{-1}v\Big).
+\label{eq:gauss_modulus}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $W=Q\,\diag(\omega)\,Q^\top$ and replace $Z,v$ by $Q^\top Z,Q^\top v$; the integral factorises over coordinates. With $\zeta=1+2i\beta\omega$ ($\operatorname{Re}\zeta=1>0$), completing the square gives $-\tfrac12\zeta t^2-i v_k t=-\tfrac12\zeta(t+i v_k/\zeta)^2-\tfrac12 v_k^2/\zeta$, and the Gaussian integral with complex variance parameter $\zeta$ equals $\zeta^{-1/2}$ (principal branch, by analytic continuation from $\zeta>0$). Since $\operatorname{Re}(1/\zeta)=1/(1+4\beta^2\omega^2)$, taking moduli yields \eqref{eq:gauss_modulus}.
+\end{proof}
+
+\paragraph{General Gaussian covariance conventions.} Throughout \cref{sec:moments,sec:energy}, let $X\sim\mathcal N(0,\tilde\Sigma)$ with arbitrary symmetric positive-definite covariance $\tilde\Sigma\succ0$ and minimum eigenvalue $\lambda_{\min}:=\lambda_{\min}(\tilde\Sigma)>0$. Writing $X=\tilde\Sigma^{1/2}Z$ with $Z\sim\mathcal N(0,I_n)$, any quadratic phase $\xi^\top X+\beta X^\top A X$ equals $(\tilde\Sigma^{1/2}\xi)^\top Z+\beta Z^\top(\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2})Z$, so \cref{lem:gauss} applies with $v=\tilde\Sigma^{1/2}\xi$ and $W=\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}$. Because $A=\tilde\Sigma^{-1/2}W\tilde\Sigma^{-1/2}$ and $s_k(XYU)\le\|X\|_2\,s_k(Y)\,\|U\|_2$ for decreasing singular values $s_k$, we have $s_k(\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2})\ge\lambda_{\min}s_k(A)$ for every $k$, $\rank(W)=\rank(A)$, and $\|v\|_2^2=\xi^\top\tilde\Sigma\xi\ge\lambda_{\min}\|\xi\|_2^2$. In the diagonal case $\tilde\Sigma=\tilde S^2=\diag(\tilde\sigma_1^2,\dots,\tilde\sigma_n^2)$, $\lambda_{\min}=\tilde\sigma_{\min}^2$.
+
+\begin{lemma}[Rank and integer-determinant bound]\label{lem:sv}
+Let $A\in\R^{n\times n}$ be a nonzero symmetric matrix with zero diagonal ($n\ge2$), $\tilde\Sigma\succ0$ with $\lambda_{\min}=\lambda_{\min}(\tilde\Sigma)$, and $W=\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}$. Then:
+\begin{enumerate}
+\item $r:=\rank(A)\ge2$.
+\item If in addition $A\in\Z^{n\times n}$, then for every $\beta>0$,
+\[
+\det(I_n+4\beta^2 W^2)^{-1/4}\ \le\ \big(1+4\beta^2\lambda_{\min}^2\big)^{-r/4}\ \le\ \big(1+4\beta^2\lambda_{\min}^2\big)^{-1/2}.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) A nonzero symmetric matrix with $\Tr(A)=0$ has eigenvalues of both signs, so $r\ge2$.
+(2) Let $\mu_1,\dots,\mu_r$ be the nonzero eigenvalues of $A$ (so $s_j(A)=|\mu_j|$). Since $A\in\Z^{n\times n}$, its characteristic polynomial $\det(tI_n-A)=t^{n-r}\prod_{j=1}^r(t-\mu_j)$ lies in $\Z[t]$, so the coefficient $(-1)^r\prod_{j=1}^r\mu_j$ is a nonzero integer; hence $\prod_{j=1}^r s_j(A)^2\ge1$. Using $s_j(W)\ge\lambda_{\min}s_j(A)$ for $1\le j\le r$ and applying Jensen's inequality to the strictly increasing convex function $h(t)=\ln(1+4\beta^2\lambda_{\min}^2 e^t)$ at $t_j=\ln(s_j(A)^2)$ yields
+\[
+\ln\det(I_n+4\beta^2 W^2)\ge\sum_{j=1}^r h(t_j)\ge r\,h\!\Big(\frac1r\sum_{j=1}^r t_j\Big)\ge r\ln\big(1+4\beta^2\lambda_{\min}^2\big).
+\]
+Raising to the $-1/4$ power and using $r\ge2$ gives both inequalities.
+\end{proof}
+
+For $z,w,p,q\in\{\pm1\}^n$ define $\xi=\alpha(z-w+p-q)$ and $A=A_{z,w}+A_{p,q}$ (entries in $\{-2,\dots,2\}$), and the \emph{stationary set}
+\begin{equation}
+\Qset(\beta)=\begin{cases}\{(z,w,p,q):\,z-w+p-q=0\}, &\beta=0,\\[2pt]
+\{(z,w,p,q):\,z-w+p-q=0\ \text{and}\ A_{z,w}+A_{p,q}=0\}, &\beta>0.\end{cases}
+\label{eq:Qset}
+\end{equation}
+
+\begin{theorem}[Exact scale-expansion limits]\label{thm:moments}
+Let $\alpha>0$, $x_i\in\R^n$ be fixed and $X\sim\mathcal N(0,\tilde\Sigma)$ with $\tilde\Sigma\succ0$ and $\lambda_{\min}=\lambda_{\min}(\tilde\Sigma)$.
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Product kernel ($\beta=0$).} When $\tilde\Sigma=\tilde S^2$ is diagonal,
+\begin{align*}
+\E K_{\rm sep}(X,x_i)&=\prod_{j=1}^n\Big(\tfrac12+\tfrac12\cos(2\alpha x_{i,j})e^{-2\alpha^2\tilde\sigma_j^2}\Big)\ \xrightarrow{\tilde\sigma_{\min}\to\infty}\ 2^{-n},\\
+\E K_{\rm sep}(X,x_i)^2&=\prod_{j=1}^n\Big(\tfrac38+\tfrac12\cos(2\alpha x_{i,j})e^{-2\alpha^2\tilde\sigma_j^2}+\tfrac18\cos(4\alpha x_{i,j})e^{-8\alpha^2\tilde\sigma_j^2}\Big)\ \xrightarrow{\tilde\sigma_{\min}\to\infty}\ \Big(\tfrac38\Big)^n.
+\end{align*}
+For general $\tilde\Sigma\succ0$, as $\lambda_{\min}\to\infty$, $K_{\rm sep}(X,x_i)\Rightarrow\prod_{j=1}^n\cos^2 U_j$ in distribution ($U_j$ i.i.d.\ uniform on $(0,\pi)$), with the same moment limits $2^{-n}$ and $(3/8)^n$.
+\item \textbf{First moment ($\beta>0$).} With the second term omitted if $n=1$,
+\[
+\big|\E K(X,x_i)-2^{-n}\big|\le(1-2^{-n})\max\Big\{e^{-2n\alpha^2\lambda_{\min}},\ \big(1+4\beta^2\lambda_{\min}^2\big)^{-1/2}\Big\},
+\]
+where $(1+4\beta^2\lambda_{\min}^2)^{-1/2}\le 1/(2\beta\lambda_{\min})$, independent of $n$.
+\item \textbf{Second moment ($\beta\ge0$).} For every $n\ge1$, $\lim_{\lambda_{\min}\to\infty}\E K(X,x_i)^2=|\Qset(\beta)|/16^n$, and for $\beta>0$, $n\ge2$,
+\[
+\Big|\E K(X,x_i)^2-\frac{|\Qset(\beta)|}{16^n}\Big|\le\Big(1-\frac{|\Qset(\beta)|}{16^n}\Big)\max\Big\{e^{-2\alpha^2\lambda_{\min}},\ \big(1+4\beta^2\lambda_{\min}^2\big)^{-1/2}\Big\}
+\]
+(for $\beta=0$ only the first term appears), likewise independent of $n$.
+\item \textbf{Counting.} $|\Qset(0)|=6^n$. For $\beta>0$,
+\[
+|\Qset(\beta)|=2^{n-1}\Big[(1+\sqrt2)^{n+1}+(1-\sqrt2)^{n+1}\Big]=\tfrac12\Big[(1+\sqrt2)(2+2\sqrt2)^n+(1-\sqrt2)(2-2\sqrt2)^n\Big],
+\]
+equivalently $q_n:=|\Qset(\beta)|$ satisfies $q_n=4q_{n-1}+4q_{n-2}$ with $q_0=1$, $q_1=6$ (so $q_1,\dots,q_8=6,28,136,656,3168,15296,73856,356608$). Consequently,
+\[
+2\cdot4^n-2^n\le|\Qset(\beta)|\le6^n,\qquad \frac{|\Qset(\beta)|}{16^n}\sim\frac{1+\sqrt2}{2}\Big(\frac{1+\sqrt2}{8}\Big)^n\approx1.207\,(0.3018)^n,
+\]
+with equality $|\Qset(\beta)|=6^n$ only for $n=1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) In the diagonal case, expand $\cos^2\theta=\frac12(1+\cos2\theta)$ and $\cos^4\theta=\frac38+\frac12\cos2\theta+\frac18\cos4\theta$ coordinatewise; the general $\tilde\Sigma\succ0$ statement is the $\beta=0$ case of \cref{thm:law}.
+
+(b) By \eqref{eq:Kexpansion}, $\E K-2^{-n}=4^{-n}\sum_{z\ne w}e^{i\Delta_{z,w}(x_i)}\E e^{-i\Delta_{z,w}(X)}$ ($4^n-2^n$ terms). Apply \cref{lem:gauss} with $v=\tilde\Sigma^{1/2}\xi_{z,w}$ and $W=\tilde\Sigma^{1/2}A_{z,w}\tilde\Sigma^{1/2}$. If $A_{z,w}=0$ and $z\ne w$, connectedness of the path forces $z_j z_{j+1}=w_j w_{j+1}$ for all $j$, hence $w=-z$ and $\|\xi_{z,w}\|_2^2=4n\alpha^2$, so $\|v\|_2^2\ge 4n\alpha^2\lambda_{\min}$ and \eqref{eq:gauss_modulus} is at most $e^{-2n\alpha^2\lambda_{\min}}$. If $A_{z,w}\ne0$, it is a nonzero symmetric integer matrix with zero diagonal, so \cref{lem:sv}(2) gives $\det(I+4\beta^2 W^2)^{-1/4}\le(1+4\beta^2\lambda_{\min}^2)^{-1/2}$, while the exponential factor is $\le1$.
+
+(c) Squaring \eqref{eq:Kexpansion} gives $K(X,x_i)^2=16^{-n}\sum_{z,w,p,q}e^{-i[\Delta_{z,w}(X)+\Delta_{p,q}(X)]}e^{i[\Delta_{z,w}(x_i)+\Delta_{p,q}(x_i)]}$ with $\Delta_{z,w}+\Delta_{p,q}=\xi^\top x+\beta x^\top A x$. On $\Qset(\beta)$ the exponent vanishes and each term equals $1$. Off $\Qset(\beta)$ either $A=0$ and $\xi\ne0$ (entries in $\alpha\{0,\pm2,\pm4\}$, so $\|\xi\|_2^2\ge4\alpha^2$ and $\|v\|_2^2\ge4\alpha^2\lambda_{\min}$), or $A\ne0$, which is a nonzero symmetric integer matrix with zero diagonal, so \cref{lem:sv}(2) bounds its expectation modulus by $(1+4\beta^2\lambda_{\min}^2)^{-1/2}$. Summing \eqref{eq:gauss_modulus} over the $16^n-|\Qset(\beta)|$ non-stationary quadruples gives the bound and limit.
+
+(d) At each site $j$, $z_j-w_j+p_j-q_j=0$ has six solutions in $\{\pm1\}^4$, giving $|\Qset(0)|=6^n$. These partition into three classes of size two: $\mathcal C_0=\{(\varepsilon,\varepsilon,\varepsilon,\varepsilon)\}$, $\mathcal C_A=\{(\varepsilon,\varepsilon,-\varepsilon,-\varepsilon)\}$, $\mathcal C_B=\{(\varepsilon,-\varepsilon,-\varepsilon,\varepsilon)\}$ ($\varepsilon=\pm1$). For $\beta>0$, the bond condition $b(t_j,t_{j+1}):=z_j z_{j+1}-w_j w_{j+1}+p_j p_{j+1}-q_j q_{j+1}=0$ holds whenever either endpoint lies in $\mathcal C_0$ or both lie in the same class, and fails ($b=\pm4$) iff one lies in $\mathcal C_A$ and the other in $\mathcal C_B$. Since this depends only on the classes, $|\Qset(\beta)|=2^n\,\mathbf 1^\top T^{n-1}\mathbf 1$ with transfer matrix
+\[
+T=\begin{pmatrix}1&1&1\\1&1&0\\1&0&1\end{pmatrix}.
+\]
+The eigenvalues of $T$ are $1,1\pm\sqrt2$; the eigenvalue-$1$ eigenvector $(0,1,-1)^\top$ is orthogonal to $\mathbf 1$, yielding the closed form and recurrence $q_n=4q_{n-1}+4q_{n-2}$. The lower bound follows from $(\mathcal C_0\cup\mathcal C_A)^n\cup(\mathcal C_0\cup\mathcal C_B)^n\subseteq\Qset(\beta)$ with intersection $\mathcal C_0^n$ of size $2^n$; the upper bound is $\Qset(\beta)\subseteq\Qset(0)$.
+\end{proof}
+
+\begin{theorem}[Random-phase limit law]\label{thm:law}
+Let $\alpha>0$, $\beta>0$, $n\ge2$, and set $\zeta(z)=(z_1,\dots,z_n,\,z_1 z_2,\dots,z_{n-1}z_n)\in\{\pm1\}^{2n-1}$,
+\[
+F(\varphi)=\Big|2^{-n}\sum_{z\in\{\pm1\}^n}e^{-i\varphi\cdot\zeta(z)}\Big|^2,\qquad \varphi\in\R^{2n-1},
+\]
+and $\Theta(x)=(\alpha x_1,\dots,\alpha x_n,\,\beta x_1 x_2,\dots,\beta x_{n-1}x_n)\in\R^{2n-1}$, so $K(x,x')=F(\Theta(x)-\Theta(x'))$. Let $\Omega\sim\operatorname{Unif}(\Tor^{2n-1})$ with $\Tor^{2n-1}=(\R/2\pi\Z)^{2n-1}$. Then for all fixed $x_1,\dots,x_N\in\R^n$ and $X\sim\mathcal N(0,\tilde\Sigma)$, as $\lambda_{\min}(\tilde\Sigma)\to\infty$,
+\[
+\big(K(X,x_1),\dots,K(X,x_N)\big)\ \Longrightarrow\ \big(F(\Omega-\Theta(x_1)),\dots,F(\Omega-\Theta(x_N))\big)\quad\text{in distribution.}
+\]
+In particular, $K(X,x')\Rightarrow\Kinf:=F(\Omega)$ for every $x'$, all mixed moments converge, and for $m\ge1$,
+\begin{equation}
+\E\Kinf^m=\frac{|\mathcal Q_m(\beta)|}{4^{mn}},\qquad \mathcal Q_m(\beta)=\Big\{(z_k,w_k)_{k=1}^m:\ \sum_{k=1}^m(z_k-w_k)=0,\ \ \sum_{k=1}^m A_{z_k,w_k}=0\Big\},
+\label{eq:Qm}
+\end{equation}
+with $|\mathcal Q_1|=2^n$ and $\mathcal Q_2=\Qset(\beta)$. For $\beta=0$ (or $n=1$), the same holds on $\Tor^n$ with $\zeta(z)=z$, $F(\varphi)=\prod_{j=1}^n\cos^2\varphi_j$, and no bond condition.
+\end{theorem}
+\begin{proof}
+Because $F$ is continuous and $2\pi$-periodic in each coordinate, $(K(X,x_i))_{i=1}^N$ is a continuous function of $\Theta(X)\bmod 2\pi$ on $\Tor^{2n-1}$. By the continuous mapping theorem and the Weyl--L\'evy criterion on $\Tor^{2n-1}$ \cite{kuipers1974}, it suffices to prove $\E e^{i\mathfrak m\cdot\Theta(X)}\to0$ for every fixed nonzero $\mathfrak m=(k,l)\in\Z^n\times\Z^{n-1}$. Writing $\mathfrak m\cdot\Theta(X)=\alpha k^\top X+\beta X^\top A_l X$, where $A_l$ is symmetric tridiagonal with zero diagonal and off-diagonal entries $l_j/2$: if $l=0$, then $k\ne0$ and \cref{lem:gauss} gives $|\E e^{i\alpha k^\top X}|=\exp(-\frac12\alpha^2 k^\top\tilde\Sigma k)\le e^{-\alpha^2\lambda_{\min}/2}\to0$; if $l\ne0$, then $A_l$ has rank $\ge2$ (\cref{lem:sv}(1)) and smallest nonzero singular value $s(A_l)>0$, so \cref{lem:gauss} yields modulus at most $(1+4\beta^2\lambda_{\min}^2 s(A_l)^2)^{-1/2}\to0$. Boundedness of $F$ gives convergence of all mixed moments, and $\E e^{-i\Omega\cdot\mathfrak n}=\mathbb 1[\mathfrak n=0]$ yields \eqref{eq:Qm}.
+\end{proof}
+
+\begin{remark}[Interpretation and comparison with Haar-random states]\label{rem:haar}
+The limit $\Kinf=F(\Omega)$ is a non-degenerate random-phase variable with $\Var\Kinf=|\Qset(\beta)|/16^n-4^{-n}\ge(4^n-2^n)/16^n>0$ at every $n$, and is independent of the training point. Three limits must be distinguished: $\lambda_{\min}\to\infty$ at fixed $n$ (\cref{thm:law}); $n\to\infty$ of the limiting moments (exponential decay); and joint limits $\lambda_{\min}=\lambda_{\min}(n)\to\infty$ (\cref{rem:joint}). For independent Haar-random pure states in dimension $d=2^n$ \cite{collins2006,thanasilp2024}, $\E F_{\rm H}=1/d=\E\Kinf$, whereas $\E F_{\rm H}^2=2/(d(d+1))$ differs from $|\Qset(\beta)|/16^n$ by an exponentially growing factor $0.604\,(1.207)^n$ ($1.09$ at $n=2$, $2.73$ at $n=8$; \cref{tab:haar}). Similarly, $\E\Kinf^2/(\E\Kinf)^2\sim1.207\,(1.207)^n$ grows exponentially, so the path-circuit random-phase limit is not equivalent to a Haar ensemble.
+\end{remark}
+
+\begin{table}[tbp]
+\centering\small
+\begin{tabular}{ccccc}
+\toprule
+$n$ & $|\Qset(\beta)|/16^n$ & Haar $2/(d(d+1))$ & ratio & $\E K^2/(\E K)^2$ \\
+\midrule
+2 & $1.09\times10^{-1}$ & $1.00\times10^{-1}$ & 1.09 & 1.75 \\
+3 & $3.32\times10^{-2}$ & $2.78\times10^{-2}$ & 1.20 & 2.12 \\
+4 & $1.00\times10^{-2}$ & $7.35\times10^{-3}$ & 1.36 & 2.56 \\
+5 & $3.02\times10^{-3}$ & $1.89\times10^{-3}$ & 1.60 & 3.09 \\
+6 & $9.12\times10^{-4}$ & $4.81\times10^{-4}$ & 1.90 & 3.73 \\
+7 & $2.75\times10^{-4}$ & $1.21\times10^{-4}$ & 2.27 & 4.51 \\
+8 & $8.30\times10^{-5}$ & $3.04\times10^{-5}$ & 2.73 & 5.44 \\
+9 & $2.51\times10^{-5}$ & $7.61\times10^{-6}$ & 3.29 & 6.57 \\
+10 & $7.56\times10^{-6}$ & $1.91\times10^{-6}$ & 3.97 & 7.93 \\
+\bottomrule
+\end{tabular}
+\caption{Limiting second moment of the path-circuit kernel versus Haar-random fidelities ($d=2^n$); the last column is the normalised second moment $4^n|\Qset(\beta)|/16^n$.}
+\label{tab:haar}
+\end{table}
+
+\begin{remark}[Scale requirements, relative accuracy and non-commuting limits]\label{rem:joint}
+\Cref{thm:moments} certifies an absolute first- or second-moment error $\varepsilon$ for every $n\ge2$ once $\lambda_{\min}\ge\max\{1/(2\beta\varepsilon),\,\ln(1/\varepsilon)/(2\alpha^2)\}$ (with $2n\alpha^2$ for the first moment), with no $n$-dependence. Obtaining relative accuracy $\delta$ directly from the term-by-term union bound sets $\varepsilon=\delta|\Qset(\beta)|/16^n$ and therefore requires $\lambda_{\min}$ exponential in $n$. However, exact finite-scale evaluation of $\E_{X,x_i}[K(X,x_i)^2]$ ($x_i\sim\mathcal N(0,I_n)$, $\alpha=0.5$, $\beta=0.25$) for $n=2,\dots,6$ yields $(\E K^2/(|\Qset|/16^n)-1)\beta\lambda_{\min}\approx 1.08,1.80,2.01,2.49,2.97$ at $\tilde\sigma=80$, consistent with a polynomial relative-error scaling $O(n/(\beta\lambda_{\min}))$ driven by single-bond rank-$2$ defects (whose $\xi=0$ multiplicity relative to $|\Qset(\beta)|$ grows linearly in $n$); proving this polynomial relative-error bound for general $n$ remains open. Furthermore, the limits $\beta\downarrow0$ and $\lambda_{\min}\to\infty$ do not commute: $\lim_{\beta\downarrow0}\lim_{\lambda_{\min}\to\infty}\E K^2=|\Qset(\beta)|/16^n<(3/8)^n=\lim_{\lambda_{\min}\to\infty}\E K^2|_{\beta=0}$ for all $n\ge2$, with bond angles equidistributing once $\beta\lambda_{\min}\gg1$ (\cref{tab:cross}).
+\end{remark}
+
+\subsection{General interaction graphs and the Widom--Rowlinson count}\label{sec:graphs}
+Let $G=([n],E)$ be any simple graph and set $\theta_z(x)=\alpha\sum_j x_j z_j+\beta\sum_{\{j,k\}\in E}x_j x_k z_j z_k$. Because every nonzero symmetric zero-diagonal matrix has rank $\ge2$ (\cref{lem:sv}(1)), \cref{thm:law} extends verbatim to $K_G(x,x')=F_G(\Theta_G(x)-\Theta_G(x'))$ on $\Tor^{n+|E|}$; moreover, because \cref{lem:sv}(2) holds for arbitrary symmetric integer zero-diagonal matrices, the $n$-independent non-asymptotic bounds of \cref{thm:moments}(b)--(c) also hold for $K_G$ on every simple graph $G$ (replacing $e^{-2n\alpha^2\lambda_{\min}}$ by $e^{-2\alpha^2\lambda_{\min}}$ in (b) if $G$ is disconnected), with stationary set
+\[
+\Qset(G)=\Big\{(z,w,p,q):\ z-w+p-q=0,\ \ z_j z_k-w_j w_k+p_j p_k-q_j q_k=0\ \ \forall\{j,k\}\in E\Big\}.
+\]
+\begin{proposition}[Stationary-set count for general graphs]\label{prop:graphs}
+Let $\kappa(G[U])$ denote the number of connected components of the induced subgraph $G[U]$ ($\kappa(G[\emptyset])=0$). Then
+\[
+|\Qset(G)|=2^n\sum_{U\subseteq[n]}2^{\kappa(G[U])},
+\]
+so $\lim_{\lambda_{\min}\to\infty}\E K_G(X,x')^2=|\Qset(G)|/16^n$. The count is non-increasing under edge additions and satisfies $2\cdot4^n-2^n\le|\Qset(G)|\le6^n$, with equality at $6^n$ for the empty graph and at $2\cdot4^n-2^n$ for the complete graph $K_n$.
+\end{proposition}
+\begin{proof}
+Each site tuple $t_j=(z_j,w_j,p_j,q_j)$ lies in $\mathcal C_0,\mathcal C_A,\mathcal C_B$ (two sign choices each), and an edge $\{j,k\}\in E$ is satisfied iff its endpoints are not assigned to $\{\mathcal C_A,\mathcal C_B\}$. A class map $\tau:[n]\to\{0,A,B\}$ is therefore admissible iff every connected component of $G[U]$ (where $U=\{j:\tau(j)\ne0\}$) is monochromatic in $\{A,B\}$, giving $2^{\kappa(G[U])}$ choices; multiplying by the $2^n$ free signs yields the formula. Edge monotonicity follows from $\Qset(G')\subseteq\Qset(G)$ for $E\subseteq E'$, and the complete graph has $\kappa(K_n[U])=1$ for all $U\ne\emptyset$, giving $2^n[1+2(2^n-1)]=2\cdot4^n-2^n$.
+\end{proof}
+
+\begin{remark}[Combinatorial identification and locality vs.\ Haar fidelities]\label{rem:complete}
+The sum $Z_{\rm WR}(G):=\sum_{U\subseteq[n]}2^{\kappa(G[U])}=|\Qset(G)|/2^n$ is the partition function at unit fugacity of the classical \emph{two-type Widom--Rowlinson model} on $G$ (equivalently, the number of graph homomorphisms from $G$ into the looped 3-vertex path $P_3$ \cite{widom1970,brightwell1999}). On the path $P_n$, $Z_{\rm WR}(P_n)=\frac12[(1+\sqrt2)^{n+1}+(1-\sqrt2)^{n+1}]=3,7,17,41,\dots$ are the classical half-companion Pell numbers. For the complete graph $K_n$, $|\Qset(K_n)|/16^n=2\cdot4^{-n}-8^{-n}$, whose ratio to the Haar second moment $2/(4^n+2^n)$ is $1+\frac12(2^{-n}-4^{-n})\to1$. Thus \emph{interaction locality}, rather than entanglement per se, separates the random-phase limit from Haar fidelities (\cref{sec:graph_exp}). In terms of IQP anticoncentration \cite{bremner2016,hangleiter2018}, the normalised second moment $4^n|\Qset(G)|/16^n$ measures the collision excess of the random-phase output distribution over uniform probabilities: it converges to the Haar Porter--Thomas factor $2$ for $K_n$ while diverging exponentially as $1.207^{n+1}$ on the nearest-neighbour path $P_n$.
+\end{remark}%==============================================================================
+\section{Predictor energy, asymptotic risk and post-hoc filters}\label{sec:energy}
+\paragraph{Scope.} We consider a predictor $\hat f(x)=\hat b+\sum_{i=1}^N a_i K(x,x_i)$ trained once at the training scale and evaluated on $X\sim\mathcal N(0,\tilde\Sigma)$ as $\lambda_{\min}(\tilde\Sigma)\to\infty$, with training points $x_1,\dots,x_N$, dual weights $\bm a\in\R^N$ and intercept $\hat b\in\R$ held fixed. \emph{Post-hoc} operations modify only $(\bm a,\hat b)$ while keeping the circuit and kernel vector $\bm k(x)=(K(x,x_1),\dots,K(x,x_N))^\top$ unchanged; retraining, test-time kernel modifications and other feature maps are outside our scope.
+
+\subsection{Spectral filters act only on the dual weights}
+Let $\hat\mu_1\ge\dots\ge\hat\mu_N\ge0$ and $\bm v_1,\dots,\bm v_N$ be the eigenpairs of $\frac1N\mathbf K$, and set $\varphi_{\lambda,m}=(\hat\mu_m+\lambda)^{-1}$. A spectral filter chooses multipliers $\tilde\varphi_m\ge0$ and defines dual weights \cite{gerfo2008}
+\begin{equation}
+\bm a_{\tilde\varphi}=\frac1N\sum_{m=1}^N\tilde\varphi_m(\bm v_m^\top\bm y)\,\bm v_m,\qquad \hat f_{\tilde\varphi}(x)=\bm a_{\tilde\varphi}^\top\bm k(x).
+\end{equation}
+The \emph{contractive} class $\mathcal G_\lambda$ comprises all filters with $\tilde\varphi_m\in[0,\varphi_{\lambda,m}]$, including Tikhonov QKRR ($\tilde\varphi_m=\varphi_{\lambda,m}$) and Truncated Tikhonov (TT, cutoff $k$: $\tilde\varphi_m=\varphi_{\lambda,m}\mathbb 1(m\le k)$). Conventional truncated-SVD pseudo-inversion ($\tilde\varphi_m=\hat\mu_m^{-1}\mathbb 1(\hat\mu_m>\tau)$ \cite{hansen1998}) is not contractive and is covered by \cref{prop:filters}(3). A gap-weighted contractive heuristic (differential spectral damping, DSD) and its sensitivity analysis are deferred to \cref{app:filters}. (Eigenvectors with $\hat\mu_m=0$ satisfy $\bm k(x)^\top\bm v_m=0$ for all $x$ and do not affect predictions.)
+
+\begin{proposition}[Algebra of the filter class]\label{prop:filters}
+\begin{enumerate}
+\item \textbf{Test-vector invariance and norm contraction.} For every $\tilde\varphi\in\mathcal G_\lambda$, $\hat f_{\tilde\varphi}(x)=\bm a_{\tilde\varphi}^\top\bm k(x)$ uses the same kernel vector $\bm k(x)$ as Tikhonov QKRR, and
+\[
+N\|\bm a_{\tilde\varphi}\|_2^2\le N\|\bm a_{\varphi_\lambda}\|_2^2\le\frac{\|\bm y\|_{\mu_N}^2}{\lambda^2},\qquad \|\hat f_{\tilde\varphi}\|_{\RKHS}\le\|\hat f_{\varphi_\lambda}\|_{\RKHS}\le\frac{\|\bm y\|_{\mu_N}}{2\sqrt\lambda}.
+\]
+\item \textbf{Training penalty of TT.} For the cutoff-$k$ truncated Tikhonov predictor,
+\[
+\frac1N\|\bm y-\mathbf K\bm a^{\rm TT}_k\|_2^2-\frac1N\|\bm y-\mathbf K\bm a_{\varphi_\lambda}\|_2^2=\frac1N\sum_{m>k}\Big[1-\Big(\frac{\lambda}{\hat\mu_m+\lambda}\Big)^2\Big](\bm v_m^\top\bm y)^2\ge0.
+\]
+\item \textbf{Bounded-gain filters.} If $0\le\tilde\varphi_m\le C_{\rm gain}$ for all $m$ (e.g.\ $C_{\rm gain}=1/\tau$ for TSVD), then $N\|\bm a_{\tilde\varphi}\|_2^2\le C_{\rm gain}^2\|\bm y\|_{\mu_N}^2$; if moreover $\tilde\varphi_m\hat\mu_m\le1$, then $\|\hat f_{\tilde\varphi}\|_{\RKHS}^2\le C_{\rm gain}\|\bm y\|_{\mu_N}^2$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Parseval gives $N\|\bm a_{\tilde\varphi}\|_2^2=\frac1N\sum_m\tilde\varphi_m^2(\bm v_m^\top\bm y)^2\le\lambda^{-2}\|\bm y\|_{\mu_N}^2$, and $\|\hat f_{\tilde\varphi}\|_{\RKHS}^2=\frac1N\sum_m\hat\mu_m\tilde\varphi_m^2(\bm v_m^\top\bm y)^2$ with $\sup_{t\ge0}t/(t+\lambda)^2=1/(4\lambda)$. (2) Residual components along $\bm v_m$ coincide for $m\le k$ and equal $\lambda(\bm v_m^\top\bm y)/(\hat\mu_m+\lambda)$ vs.\ $\bm v_m^\top\bm y$ for $m>k$. (3) Follows identically from Parseval and $\hat\mu_m\tilde\varphi_m^2\le\tilde\varphi_m\le C_{\rm gain}$.
+\end{proof}
+
+\subsection{Exact limit of the predictor energy}\label{sec:energy_lim}
+For $x_1,\dots,x_N$ define the $N\times N$ matrix
+\begin{equation}
+\Ginf(x_i,x_j)=16^{-n}\sum_{(z,w,p,q)\in\Qset(\beta)}e^{i[\Delta_{z,w}(x_i)-\Delta_{z,w}(x_j)]}=16^{-n}\sum_{z,w}m(z,w)\,e^{i\Delta_{z,w}(x_i)}\,\overline{e^{i\Delta_{z,w}(x_j)}},
+\label{eq:Ginf}
+\end{equation}
+where $m(z,w)=\#\{(p,q):(z,w,p,q)\in\Qset(\beta)\}\ge1$.
+
+\begin{theorem}[Exact asymptotic predictor energy]\label{thm:energy}
+Fix $n\ge1$, $\beta\ge0$, $\alpha>0$, training points $x_1,\dots,x_N$ and weights $\bm a\in\R^N$, all independent of $\tilde\Sigma$. With $X\sim\mathcal N(0,\tilde\Sigma)$ and $f_{\bm a}=\sum_{i=1}^N a_i K(\cdot,x_i)$,
+\[
+\lim_{\lambda_{\min}(\tilde\Sigma)\to\infty}\E\big[f_{\bm a}(X)^2\big]=\bm a^\top\Ginf\bm a.
+\]
+The matrix $\Ginf$ is real, symmetric and positive semidefinite with diagonal entries $|\Qset(\beta)|/16^n$, and
+\[
+\bm a^\top\Ginf\bm a\le\lambda_{\max}(\Ginf)\|\bm a\|_2^2\le N\|\bm a\|_2^2\,\frac{|\Qset(\beta)|}{16^n}.
+\]
+\end{theorem}
+\begin{proof}
+Expand $K(X,x_i)K(X,x_j)$ as in \cref{thm:moments}(c). Non-stationary quadruples vanish as $\lambda_{\min}\to\infty$ (\cref{lem:gauss}); on $\Qset(\beta)$, $\Delta_{p,q}\equiv-\Delta_{z,w}$, yielding $\Ginf(x_i,x_j)$. Realness follows from $(z,w,p,q)\mapsto(w,z,q,p)$, positive semidefiniteness as a limit of $L^2$-Gram matrices, and $\lambda_{\max}(\Ginf)\le\Tr(\Ginf)=N|\Qset(\beta)|/16^n$.
+\end{proof}
+
+\begin{proposition}[Exact finite-scale energy]\label{prop:finite}
+For every $\tilde\Sigma\succ0$, $\E[f_{\bm a}(X)^2]=\bm a^\top G_{\tilde\Sigma}\bm a$, where $G_{\tilde\Sigma}$ is real, symmetric and positive semidefinite with
+\[
+(G_{\tilde\Sigma})_{ij}=16^{-n}\sum_{z,w,p,q}e^{i[\Delta_{z,w}(x_i)+\Delta_{p,q}(x_j)]}\det(I+2i\beta\tilde W)^{-1/2}\exp\!\Big(-\tfrac12\tilde v^\top(I+2i\beta\tilde W)^{-1}\tilde v\Big),
+\]
+$\tilde v=\tilde\Sigma^{1/2}\alpha(z-w+p-q)$ and $\tilde W=\tilde\Sigma^{1/2}(A_{z,w}+A_{p,q})\tilde\Sigma^{1/2}$. For $\beta>0$, $n\ge2$, $\max_{ij}|(G_{\tilde\Sigma})_{ij}-\Ginf(x_i,x_j)|\le\varepsilon(\lambda_{\min}):=(1-\frac{|\Qset(\beta)|}{16^n})\max\{e^{-2\alpha^2\lambda_{\min}},(1+4\beta^2\lambda_{\min}^2)^{-1/2}\}$, hence $|\E f_{\bm a}(X)^2-\bm a^\top\Ginf\bm a|\le\varepsilon(\lambda_{\min})\|\bm a\|_1^2$.
+\end{proposition}
+\begin{proof}
+Immediate from \cref{lem:gauss} and the term-by-term bound of \cref{thm:moments}(c).
+\end{proof}
+
+\begin{proposition}[Structure of $\Ginf$ and RKHS-norm bound]\label{prop:loewner}
+Let $\beta>0$, $n\ge2$, $D(z,w)=\{j:z_j\ne w_j\}$, and $N[D]$ its closed neighbourhood on the path.
+\begin{enumerate}
+\item $m(z,w)=2^{\,n-|N[D(z,w)]|}$; in particular $m(z,z)=2^n$ and $m(z,w)\le2^{n-2}$ for $z\ne w$.
+\item $\Ginf=4^{-n}\mathbf 1\mathbf 1^\top+\Gperp$, where $\Gperp(x_i,x_j)=16^{-n}\sum_{z\ne w}m(z,w)e^{i[\Delta_{z,w}(x_i)-\Delta_{z,w}(x_j)]}\succeq0$ satisfies
+\[
+\Gperp\preceq2^{-(n+2)}\big(\mathbf K-2^{-n}\mathbf 1\mathbf 1^\top\big),\qquad\mathbf K-2^{-n}\mathbf 1\mathbf 1^\top\succeq0.
+\]
+\item For every $\bm a\in\R^N$, setting $c_{\bm a}=2^{-n}\mathbf 1^\top\bm a$,
+\[
+\bm a^\top\Ginf\bm a=c_{\bm a}^2+\bm a^\top\Gperp\bm a\le2^{-n}\|f_{\bm a}\|_{\RKHS}^2,\qquad |c_{\bm a}|\le2^{-n/2}\|f_{\bm a}\|_{\RKHS}.
+\]
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Fixing $(z,w)$ and imposing $z-w+p-q=0$ forces $(p_j,q_j)=(-z_j,z_j)$ on $D$ and $p_j=q_j=:\varepsilon_j$ outside $D$. A bond $\{j,j+1\}$ with $j\in D$ and $j+1\notin D$ gives $2z_j(z_{j+1}-\varepsilon_{j+1})=0$, forcing $\varepsilon_{j+1}=z_{j+1}$ on $N[D]\setminus D$, while all other bonds vanish automatically; thus $m(z,w)=2^{n-|N[D]|}$, and $|N[D]|\ge2$ whenever $D\ne\emptyset$ and $n\ge2$.
+(2) The $z=w$ terms yield $16^{-n}\,2^n\sum_z\mathbf 1\mathbf 1^\top=4^{-n}\mathbf 1\mathbf 1^\top$. For real $\bm a$, $\bm a^\top\Gperp\bm a=16^{-n}\sum_{z\ne w}m(z,w)\big|\sum_i a_i e^{i\Delta_{z,w}(x_i)}\big|^2\le 2^{-(n+2)}\bm a^\top(\mathbf K-2^{-n}\mathbf 1\mathbf 1^\top)\bm a$ using $m(z,w)\le2^{n-2}$ and $\bm a^\top\mathbf K\bm a=4^{-n}\sum_{z,w}|\sum_i a_i e^{i\Delta_{z,w}(x_i)}|^2$.
+(3) Let $\rho^2:=\bm a^\top\mathbf K\bm a=\|f_{\bm a}\|_{\RKHS}^2\ge\eta:=2^{-n}(\mathbf 1^\top\bm a)^2$. Then $c_{\bm a}^2=2^{-n}\eta\le2^{-n}\rho^2$ and $\bm a^\top\Ginf\bm a\le2^{-n}\eta+2^{-(n+2)}(\rho^2-\eta)=2^{-n}(\rho^2/4+3\eta/4)\le2^{-n}\rho^2$.
+\end{proof}
+(For $\beta=0$, $m(z,w)=2^{n-|D|}\le2^{n-1}$ gives $\Gperp\preceq2^{-(n+1)}(\mathbf K-2^{-n}\mathbf 1\mathbf 1^\top)$ and the same bound $\bm a^\top\Ginf\bm a\le2^{-n}\|f_{\bm a}\|_{\RKHS}^2$.)
+
+\subsection{Asymptotic risk with and without an intercept}
+We work in Setting~B (\cref{sec:setup}): for $X=\tilde\Sigma^{1/2}Z$ with $Z\sim\gamma_n=\mathcal N(0,I_n)$, the regression function is $f_0(X)=g_0(Z)$ with fixed $g_0\in L^2(\gamma_n)$.
+
+\begin{lemma}[Oscillatory integrals against Gaussian-integrable functions]\label{lem:rl}
+Let $g\in L^1(\gamma_n)$, $\xi\in\R^n$ and $A\in\R^{n\times n}$ be symmetric with zero diagonal, $(\xi,A)\ne(0,0)$. For every $\beta>0$, $\E\big[g(Z)\,e^{-i(\tilde\Sigma^{1/2}\xi)^\top Z-i\beta Z^\top\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}Z}\big]\to0$ as $\lambda_{\min}(\tilde\Sigma)\to\infty$.
+\end{lemma}
+\begin{proof}
+Since the exponential has unit modulus, the set of $g\in L^1(\gamma_n)$ satisfying the limit is closed in $L^1(\gamma_n)$. Because polynomials are dense in $L^2(\gamma_n)$, $L^2(\gamma_n)$ is dense in $L^1(\gamma_n)$, and $\|\cdot\|_{L^1(\gamma_n)}\le\|\cdot\|_{L^2(\gamma_n)}$, polynomials are dense in $L^1(\gamma_n)$; it suffices to verify monomials $Z^\kappa$. Set $W=\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}$, $v=\tilde\Sigma^{1/2}\xi$, $Q_W=(I+2i\beta W)^{-1}$, $D=\det(I+2i\beta W)^{-1/2}$, and $\chi(v)=\E e^{-i(v^\top Z+\beta Z^\top W Z)}=D\exp(-\frac12 v^\top Q_W v)$ (\cref{lem:gauss}). Since $Z^\kappa\in L^1(\gamma_n)$, dominated convergence allows differentiating under the expectation: $\E[Z^\kappa e^{-i(v^\top Z+\beta Z^\top W Z)}]=(i\partial_v)^\kappa\chi(v)$, which equals $\chi(v)$ times a polynomial of degree $|\kappa|$ in the entries of $Q_W v$ and $Q_W$. As $\|Q_W\|_2\le1$ (so $|(Q_W)_{jk}|\le1$) and $\|Q_W v\|_2^2=v^\top(I+4\beta^2 W^2)^{-1}v=\operatorname{Re}(v^\top Q_W v)$, we obtain $|\E[Z^\kappa e^{-i(\cdots)}]|\le C_\kappa(1+\|Q_W v\|_2)^{|\kappa|}e^{-\|Q_W v\|_2^2/2}|D|\le C'_\kappa|D|$. If $A\ne0$, then $|D|=\det(I+4\beta^2 W^2)^{-1/4}\to0$ as in \cref{thm:law}; if $A=0$, then $\xi\ne0$, $Q_W=I$, $|D|=1$ and $\|Q_W v\|_2\ge\lambda_{\min}^{1/2}\|\xi\|_2\to\infty$, so $(1+t)^{|\kappa|}e^{-t^2/2}\to0$.
+\end{proof}
+
+\begin{theorem}[Asymptotic risk and orthogonality, with optional intercept]\label{thm:orth}
+Let $g_0\in L^2(\gamma_n)$, $x_1,\dots,x_N\in\R^n$, $\bm a\in\R^N$ and $\hat b\in\R$ be fixed, $f(x)=\hat b+\sum_{i=1}^N a_i K(x,x_i)$, $c_{\bm a}=2^{-n}\mathbf 1^\top\bm a$, $\beta>0$, and $n\ge2$. Then as $\lambda_{\min}(\tilde\Sigma)\to\infty$,
+\[
+\lim_{\lambda_{\min}(\tilde\Sigma)\to\infty}\E\big(f(X)-f_0(X)\big)^2=\Var g_0+\big(\E g_0-\hat b-c_{\bm a}\big)^2+\bm a^\top\Gperp\bm a.
+\]
+In particular, for exact intercepted QKRR \eqref{eq:krr_int}, $\mathbf 1^\top\bm a=0$ gives $c_{\bm a}=0$ and asymptotic risk $\Var g_0+(\E g_0-\hat b)^2+\bm a^\top\Gperp\bm a$.
+\end{theorem}
+\begin{proof}
+Write $f(X)=\hat b+f_{\bm a}(X)$. By \cref{thm:moments}(b) and \cref{thm:energy,prop:loewner}(2), $\E f_{\bm a}(X)\to c_{\bm a}$ and $\E f_{\bm a}(X)^2\to c_{\bm a}^2+\bm a^\top\Gperp\bm a$. For the cross term, $\E[f_{\bm a}(X)g_0(Z)]=\sum_i a_i 4^{-n}\sum_{z,w}e^{i\Delta_{z,w}(x_i)}\E[g_0(Z)e^{-i\Delta_{z,w}(\tilde\Sigma^{1/2}Z)}]$. The $z=w$ terms sum to $c_{\bm a}\E g_0$, while every $z\ne w$ term vanishes by \cref{lem:rl}. Expanding $\E[(\hat b+f_{\bm a}(X)-g_0(Z))^2]$ yields $\Var g_0+(\E g_0-\hat b-c_{\bm a})^2+\bm a^\top\Gperp\bm a$.
+\end{proof}
+
+\begin{corollary}[Consequences for post-hoc filters]\label{cor:filters}
+Let $x_1,\dots,x_N$ and $\bm y$ be fixed, $\beta>0$, and $n\ge2$.
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{No reweighting beats the optimal constant.} For every $\bm a\in\R^N$ and $\hat b\in\R$, the limit risk of \cref{thm:orth} is at least $\Var g_0$, with equality iff $\hat b+c_{\bm a}=\E g_0$ and $\bm a^\top\Gperp\bm a=0$. In particular, no post-hoc spectral filter on the training Gram matrix (contractive or bounded-gain) can asymptotically beat $\Var g_0$.
+\item \textbf{Energy bounds.} For every $\tilde\varphi\in\mathcal G_\lambda$,
+\[
+\lim_{\lambda_{\min}(\tilde\Sigma)\to\infty}\E\hat f_{\tilde\varphi}(X)^2\le\min\Big\{\frac{\|\bm y\|_{\mu_N}^2}{\lambda^2}\frac{|\Qset(\beta)|}{16^n},\ \frac{\|\bm y\|_{\mu_N}^2}{4\lambda\,2^n}\Big\};
+\]
+for bounded-gain filters satisfying \cref{prop:filters}(3) with $\tilde\varphi_m\hat\mu_m\le1$, replace $\lambda^{-2}$ by $C_{\rm gain}^2$ and $1/(4\lambda)$ by $C_{\rm gain}$ (without $\tilde\varphi_m\hat\mu_m\le1$, the $C_{\rm gain}^2$ bound still holds).
+\item \textbf{Iterated limit ($n\to\infty$ after $\lambda_{\min}\to\infty$).} Fix $\lambda>0$ and suppose $\|\bm y\|_{\mu_N}^2\le Y$ uniformly in $n$. For any uncentered filter $\tilde\varphi\in\mathcal G_\lambda$ (or bounded-gain filter satisfying $0\le\tilde\varphi_m\le C_{\rm gain}$ and $\tilde\varphi_m\hat\mu_m\le1$ with $C_{\rm gain}$ uniform in $n$),
+\[
+\lim_{n\to\infty}\lim_{\lambda_{\min}(\tilde\Sigma)\to\infty}\E\hat f_{\tilde\varphi}(X)^2=0,
+\]
+and if $\sup_n\E g_0^2<\infty$, then $\big|\lim_{\lambda_{\min}\to\infty}\E(\hat f_{\tilde\varphi}(X)-f_0(X))^2-\E g_0^2\big|\to0$ as $n\to\infty$. For intercepted QKRR \eqref{eq:krr_int},
+\[
+\Big|\lim_{\lambda_{\min}(\tilde\Sigma)\to\infty}\E\big(\hat b+f_{\bm a}(X)-f_0(X)\big)^2-\big[\Var g_0+(\E g_0-\hat b)^2\big]\Big|=\bm a^\top\Gperp\bm a\le\frac{Y}{2^{n+2}\lambda}\xrightarrow{n\to\infty}0.
+\]
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) Immediate from $(\E g_0-\hat b-c_{\bm a})^2\ge0$ and $\bm a^\top\Gperp\bm a\ge0$. (b) Combines \cref{thm:energy,prop:filters,prop:loewner}(3). (c) By (b), $E_n:=\lim_{\lambda_{\min}\to\infty}\E\hat f_{\tilde\varphi}^2\le 2^{-n}Y/(4\lambda)\to0$ (resp.\ $2^{-n}C_{\rm gain}Y\to0$). Since $|c_{\bm a}|^2\le E_n$ and $\bm a^\top\Gperp\bm a\le E_n$, \cref{thm:orth} gives $|\lim\E(\hat f_{\tilde\varphi}-f_0)^2-\E g_0^2|=|E_n-2c_{\bm a}\E g_0|\le E_n+2\sqrt{E_n}\,|\E g_0|\to0$. For intercepted QKRR \eqref{eq:krr_int}, comparing $(\hat b,f_{\bm a})$ with $(\bar y,0)$ yields $\lambda\|f_{\bm a}\|_{\RKHS}^2\le\frac1N\|\bm y-\bar y\mathbf 1\|_2^2\le Y$, and $\mathbf 1^\top\bm a=0$ with \cref{prop:loewner}(2) gives $\bm a^\top\Gperp\bm a\le2^{-(n+2)}\|f_{\bm a}\|_{\RKHS}^2\le Y/(2^{n+2}\lambda)\to0$.
+\end{proof}
+
+\begin{remark}[Intercept shrinkage vs.\ random-phase noise]\label{rem:filters}
+\Cref{thm:orth} separates two distinct causes of OOD degradation for static QKRR: (i) \emph{mean-shrinkage bias} $(\E g_0-\hat b-c_{\bm a})^2$, which dominates uncentered QKRR whenever $\E g_0\ne0$ because $\|1\|_{\RKHS}^2=2^n$ shrinks $c_{\bm a}$ towards $0$, and (ii) \emph{orthogonal random-phase variance} $\bm a^\top\Gperp\bm a$. Fitting an unpenalized intercept \eqref{eq:krr_int} removes $c_{\bm a}$-shrinkage, yet does not eliminate $(\E g_0-\hat b)^2$ completely: on the training set, $f_{\bm a}$ absorbs part of the mean through in-distribution kernel correlations, so $\hat b\ne\E g_0$ even at moderate $n$ (\cref{sec:energy_exp}).
+\end{remark}
+
+\begin{remark}[Classical periodic RFF analogue]\label{rem:rff}
+A torus random-phase limit is not unique to quantum kernels. For the classical periodic Random Fourier Feature kernel $K_{\rm RFF}(x,x')=\frac1D\sum_{r=1}^D\cos(\omega_r^\top(x-x'))$ with $\gamma>0$ and i.i.d.\ $\omega_r\sim\mathcal N(0,2\gamma I_n)$ (almost surely $\mathbb Q$-linearly independent), the Weyl--L\'evy criterion on $\Tor^D$ gives $K_{\rm RFF}(X,x_i)\Rightarrow\frac1D\sum_{r=1}^D\cos(\Psi_r-\omega_r^\top x_i)$ ($\Psi\sim\operatorname{Unif}(\Tor^D)$) as $\lambda_{\min}(\tilde\Sigma)\to\infty$, with mean $0$, second moment $1/(2D)$, exact limiting energy matrix $G_\infty^{\rm RFF}=\frac1{2D}\mathbf K_{\rm RFF}$, and exact asymptotic predictor energy $\bm a^\top G_\infty^{\rm RFF}\bm a=\frac1{2D}\|f_{\bm a}\|_{\mathcal H_{K_{\rm RFF}}}^2$. What is specific to the quadratic IQP kernel is the nonzero limiting mean $2^{-n}$, the $n$-independent polynomial decay bound for quadratic-phase character expectations (\cref{lem:sv}), and the graph-dependent Widom--Rowlinson phase-collision weights $m(z,w)=2^{n-|N[D(z,w)]|}$, which for $n\ge3$ vary with $(z,w)$ so that the limiting covariance kernel underlying $\Gperp$ is not proportional to $K-2^{-n}$ (at $n=2$, $|N[D]|=2$ for all $z\ne w$, giving exact proportionality $\Gperp=2^{-(n+2)}(\mathbf K-2^{-n}\mathbf 1\mathbf 1^\top)$).
+\end{remark}%==============================================================================
+\section{Scale conditioning as a classical pullback}\label{sec:conditioning}
+This short section records the elementary pullback structure of scale-conditioned diagonal circuits, used solely to interpret the benchmarks of \cref{sec:experiments}. Let $\mathcal S$ be the positive diagonal scale matrices, write $S=\diag(\sigma_1,\dots,\sigma_n)$ for $S\in\mathcal S$, set $\pi(x,S)=S^{-1}x$, and define
+\begin{equation}
+U_\Phi(x\mid S)=\exp\Big(-i\sum_{j=1}^n\alpha_j\frac{x_j}{\sigma_j}Z_j-i\sum_{j<k}\beta_{jk}\frac{x_j x_k}{\sigma_j\sigma_k}Z_j Z_k\Big)H^{\otimes n},
+\end{equation}
+with static reference $U_{\rm static}(u)=U_\Phi(u\mid I_n)$, $K_{\rm static}(u,u')=|\langle\psi_{\rm static}(u')\mid\psi_{\rm static}(u)\rangle|^2$, and $K_{\rm adap}((x,S),(x',S'))=|\langle0|U_\Phi(x'\mid S')^\dagger U_\Phi(x\mid S)|0\rangle|^2$.
+
+\begin{proposition}[Pullback and bandwidth re-parametrisation]\label{prop:pullback}
+\begin{enumerate}
+\item $U_\Phi(x\mid S)=U_{\rm static}(\pi(x,S))$ and $K_{\rm adap}((x,S),(x',S'))=K_{\rm static}(\pi(x,S),\pi(x',S'))$. Because $\pi:\R^n\times\mathcal S\to\R^n$ is surjective, $f\mapsto f\circ\pi$ is an isometry from $\mathcal H_{K_{\rm static}}$ onto $\mathcal H_{K_{\rm adap}}$ \cite{aronszajn1950}.
+\item \label{prop:eff} For every $r>0$, $K_{\alpha,\beta}(rx,rx')=K_{r\alpha,r^2\beta}(x,x')$. Thus a uniform bandwidth multiplier $c$ applied to all inputs is the re-parametrisation $(\alpha,\beta)\mapsto(c\alpha,c^2\beta)$, distinct from \cref{thm:law} where training points remain fixed.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Every phase in $U_\Phi(x\mid S)$ depends on $(x,S)$ only through $\pi(x,S)=S^{-1}x$, giving (1) via Aronszajn's pullback theorem \cite{aronszajn1950}; (2) follows directly from $\theta_z(rx)=r\alpha\sum_j x_j z_j+r^2\beta\sum_j x_j x_{j+1}z_j z_{j+1}$.
+\end{proof}
+
+\begin{proposition}[Risk transfer and plug-in mismatch]\label{prop:risk}
+Let $\mu_I$ be a law on $\R^n$, $\mu_S=S_\#\mu_I$, $\hat g$ be the KRR estimator for $K_{\rm static}$ trained on $\{(u_i,y_i)\}$ with $u_i=S_{\rm train}^{-1}x_i\sim\mu_I$, and $\hat f^{\rm adap}(x\mid S_{\rm test})=\hat g(S_{\rm test}^{-1}x)$.
+\begin{enumerate}
+\item \textbf{Setting B (exact transfer).} If $f_{0,S}(x)=g_0(S^{-1}x)$, then $\|\hat f^{\rm adap}(\cdot\mid S_{\rm test})-f_{0,S_{\rm test}}\|_{L^2(\mu_{S_{\rm test}})}^2=\|\hat g-g_0\|_{L^2(\mu_I)}^2$ for every $S_{\rm test}\in\mathcal S$.
+\item \textbf{Empirical design error \cite{caponnetto2007}.} If $y_i=g_0(u_i)+\epsilon_i$ with $g_0\in\mathcal H_{K_{\rm static}}$, conditionally independent zero-mean noise and $\E[\epsilon_i^2\mid u_i]\le\sigma_\epsilon^2$, then for every $\lambda>0$,
+\[
+\E\big[\|\hat g-g_0\|_{L^2(\mu_N)}^2\,\big|\,\{u_i\}\big]\le\frac\lambda4\|g_0\|_{\mathcal H_{K_{\rm static}}}^2+\frac{\sigma_\epsilon^2}{N}d_{\rm eff}(\lambda),
+\]
+where $d_{\rm eff}(\lambda)=\sum_{m=1}^N\hat\mu_m/(\hat\mu_m+\lambda)\le\min\{N,4^n\}$.
+\item \textbf{Setting A (target mismatch).} If $f_0$ is fixed in raw coordinates, with $\Delta_{\rm target}=\|f_0\circ S_{\rm train}-f_0\circ S_{\rm test}\|_{L^2(\mu_I)}$ and $e=\|\hat g-f_0\circ S_{\rm train}\|_{L^2(\mu_I)}$, then $|\Delta_{\rm target}-e|\le\|\hat f^{\rm adap}(\cdot\mid S_{\rm test})-f_0\|_{L^2(\mu_{S_{\rm test}})}\le e+\Delta_{\rm target}$.
+\item \textbf{Plug-in scale error.} Let $R=\diag(\hat r_1,\dots,\hat r_n)$ with $\hat r_j=(\sigma_{{\rm test},j}/\hat\sigma_{{\rm test},j})/(\sigma_{{\rm train},j}/\hat\sigma_{{\rm train},j})$. For deterministic $R$, the likelihood ratio between $\mathcal N(0,R^2)$ and $\mathcal N(0,I_n)$ has second moment $\prod_j(\hat r_j\sqrt{2-\hat r_j^2})^{-1}$ (finite iff $\max_j\hat r_j<\sqrt2$), which expands as $1+\frac12\sum_j(\hat r_j^2-1)^2+O(\|R^2-I_n\|_F^4)$ as $R\to I_n$. If $R$ is independent of $Z\sim\mathcal N(0,I_n)$, then for the product kernel $\E|K_{\rm sep}(RZ,u_i)-K_{\rm sep}(Z,u_i)|\le\alpha\sqrt{2/\pi}\sum_j\E|\hat r_j-1|\le\alpha n\sqrt{2/\pi}\,(\E\|R-I_n\|_{\rm op}^2)^{1/2}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Change variables $u=S_{\rm test}^{-1}x$. (2) With empirical covariance $T_N$ on $\mathcal H_{K_{\rm static}}$ and $\eta_N=\frac1N\sum_i\epsilon_i K_{\rm static}(\cdot,u_i)$, bias and variance separate: $\sup_{t\ge0}\lambda^2 t/(t+\lambda)^2=\lambda/4$, $\sum_m(\hat\mu_m/(\hat\mu_m+\lambda))^2\le d_{\rm eff}(\lambda)$, and $\dim\mathcal H_{K_{\rm static}}\le4^n$ (real span of $2^n\times 2^n$ density matrices). (3) Substitute $u=S_{\rm test}^{-1}x$ and apply triangle inequalities. (4) Write $1/(r\sqrt{2-r^2})=(1-\delta^2)^{-1/2}$ with $\delta=r^2-1$; for $K_{\rm sep}$, each $\cos^2(\alpha(x_j-u_{ij}))\in[0,1]$ is $\alpha$-Lipschitz, and $\E|Z_j|=\sqrt{2/\pi}$.
+\end{proof}
+
+\begin{remark}[Leaving the pullback class]\label{rem:nonfact}
+Conditioning diagonal gates on $S$ adds no feature geometry beyond classical standardisation (though $K_{\rm static}$ itself need not be classically simulable). Mixing scaled and unscaled non-commuting gates leaves the pullback class: for $U(x\mid S)=[\prod_j e^{-i\alpha_j x_j X_j/\sigma_j}e^{-i\gamma_j x_j Z_j}]H^{\otimes n}$ ($\alpha_j,\gamma_j\ne0$), evaluating $K_{\rm nf}((Su,S),(0,S'))$ at $u=(u_1,0,\dots,0)$ gives $\cos^2(\gamma_1\sigma_1 u_1)$, which depends on $\sigma_1$ at fixed $(u,0)$ and cannot factor through $(S^{-1}x,S'^{-1}x')$. Whether such re-uploading circuits \cite{perezsalinas2020} yield any learning benefit under scale shift is open.
+\end{remark}%==============================================================================
+\section{Numerical experiments}\label{sec:experiments}
+All numbers and figures are generated from the code in \cref{app:repro} using double-precision statevector simulation. Unless noted otherwise, $(\alpha,\beta)=(0.9,0.55)$, $\lambda=10^{-3}$, and $n=8$ qubits across 40 independent datasets (seeds $1000,\dots,1039$). Paired differences carry $95\%$ $t$-intervals ($39$ degrees of freedom) with two-sided paired $t$-tests adjusted by Holm's step-down procedure \cite{holm1979} over the contrasts within each table.
+
+\subsection{Moment sweeps, limit law, crossover and graph topology}\label{sec:graph_exp}
+\paragraph{Moment sweeps.} \Cref{fig:moments}(a) uses $(\alpha,\beta)=(0.5,0.25)$, $n=8$, $100$ training points $x_i\sim\mathcal N(0,I_8)$ and $2000$ test points per scale. At $r=20$, $\widehat{\E}K=(3.97\pm0.07)\times10^{-3}$ (limit $2^{-8}=3.91\times10^{-3}$), $\widehat{\E}K^2=(7.90\pm0.36)\times10^{-5}$ (isotropic) and $(8.77\pm0.43)\times10^{-5}$ (anisotropic, $\tilde\sigma_j=r\nu_j$ with $\nu_j$ linearly spaced in $[0.80,1.35]$; limit $|\Qset|/16^8=8.30\times10^{-5}$), and $\widehat{\E}K_{\rm sep}^2=(3.88\pm0.26)\times10^{-4}$ (limit $(3/8)^8=3.91\times10^{-4}$). Convergence is slow: at $r=2$, $\widehat{\E}K^2=9.7\times10^{-4}$ ($\approx12\times$ the limit), confirming that $r=2.2$ is pre-asymptotic. \Cref{fig:moments}(b) and \cref{tab:panelb} sweep $n=2,\dots,10$ at $\tilde\sigma=10$: the entangled second moment lies within $1.06$--$1.23\times$ its limit and the product kernel within 0.85--1.14$\times$ (max deviation 2.7 s.e.). \Cref{fig:moments}(c) verifies \cref{lem:gauss} at $n=3$: summing all $4096$ closed-form Gaussian integrals matches Monte Carlo ($2\times10^5$ samples) within 1.8 s.e.\ across all 11 scales, decaying from 0.1023 at $\tilde\sigma=2.2$ ($3.1\times$ the limit $0.0332$) to 0.0335 at $\tilde\sigma=40$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_moments.png}
+\caption{Kernel moments under scale expansion ($\alpha=0.5$, $\beta=0.25$). (a) $n=8$: Monte Carlo moments versus scale ratio $r$; dashed/dotted lines show $2^{-8}$, $|\Qset(\beta)|/16^8$ and $(3/8)^8$. (b) Dimension sweep at $\tilde\sigma=10$. (c) $n=3$: exact finite-scale second moment (\cref{lem:gauss}) versus Monte Carlo and the limit. Error bars are $\pm1$ s.e.}
+\label{fig:moments}
+\end{figure}
+
+\begin{table}[tbp]
+\centering\small
+\begin{tabular}{cccccc}
+\toprule
+$n$ & MC $\E K^2$, $\beta=0.25$ & $|\Qset|/16^n$ & ratio & MC $\E K_{\rm sep}^2$ & $(3/8)^n$ \\
+\midrule
+2 & $(1.16\pm0.02)\times10^{-1}$ & $1.09\times10^{-1}$ & 1.06 & $(1.42\pm0.03)\times10^{-1}$ & $1.41\times10^{-1}$ \\
+3 & $(3.60\pm0.09)\times10^{-2}$ & $3.32\times10^{-2}$ & 1.08 & $(5.21\pm0.16)\times10^{-2}$ & $5.27\times10^{-2}$ \\
+4 & $(1.10\pm0.03)\times10^{-2}$ & $1.00\times10^{-2}$ & 1.10 & $(1.92\pm0.08)\times10^{-2}$ & $1.98\times10^{-2}$ \\
+5 & $(3.22\pm0.11)\times10^{-3}$ & $3.02\times10^{-3}$ & 1.07 & $(6.91\pm0.32)\times10^{-3}$ & $7.42\times10^{-3}$ \\
+6 & $(1.01\pm0.05)\times10^{-3}$ & $9.12\times10^{-4}$ & 1.11 & $(3.00\pm0.18)\times10^{-3}$ & $2.78\times10^{-3}$ \\
+7 & $(3.18\pm0.15)\times10^{-4}$ & $2.75\times10^{-4}$ & 1.16 & $(8.82\pm0.60)\times10^{-4}$ & $1.04\times10^{-3}$ \\
+8 & $(9.47\pm0.65)\times10^{-5}$ & $8.30\times10^{-5}$ & 1.14 & $(4.46\pm0.38)\times10^{-4}$ & $3.91\times10^{-4}$ \\
+9 & $(2.78\pm0.17)\times10^{-5}$ & $2.51\times10^{-5}$ & 1.11 & $(1.37\pm0.16)\times10^{-4}$ & $1.47\times10^{-4}$ \\
+10 & $(9.29\pm0.92)\times10^{-6}$ & $7.56\times10^{-6}$ & 1.23 & $(5.29\pm0.66)\times10^{-5}$ & $5.50\times10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\caption{Dimension sweep at $\tilde\sigma=10$ ($\alpha=0.5$, $\beta=0.25$; $60$ training points, $1500$ test points; $\pm1$ s.e.\ across test points).}
+\label{tab:panelb}
+\end{table}
+
+\paragraph{Limit law and crossover in $\beta$.} At $n=3$, $(\alpha,\beta)=(0.9,0.55)$, \cref{tab:law} compares exact limiting moments $|\mathcal Q_m|/64^m$ with Monte Carlo moments of $F(\Omega)$ ($2\times10^6$ draws) and of $K(X,x')$ ($4\times10^5$ draws per scale). Two-sample Kolmogorov--Smirnov distances \cite{smirnov1948} (comparing $4\times10^5$ draws of $K(X,x')$ against $4\times10^5$ draws of $F(\Omega)$, $5\%$ critical value 0.0030) drop from 0.3244 ($\tilde\sigma=1$) and 0.1378 ($\tilde\sigma=2.2$) to 0.0324 ($\tilde\sigma=5$), 0.0034 ($\tilde\sigma=20$) and 0.0016 ($\tilde\sigma=80$, statistically indistinguishable). \Cref{tab:cross} confirms \cref{rem:joint}: $\E K^2$ stays within 0.7\% of $(3/8)^6$ for $\beta\tilde\sigma^2\le0.02$ and reaches within 3.0\% of $|\Qset(\beta)|/16^6$ at $\beta\tilde\sigma^2=64$.
+
+\begin{table}[tbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{ccccccc}
+\toprule
+$m$ & $|\mathcal Q_m|$ & exact $|\mathcal Q_m|/64^m$ & MC $\E F(\Omega)^m$ & MC $\E K^m$, $\tilde\sigma=20$ & MC $\E K^m$, $\tilde\sigma=80$ & MC $\E K^m$, $\tilde\sigma=1$ \\
+\midrule
+1 & 8 & 0.125 & $0.125098\pm0.000094$ & 0.12597 & 0.12489 & 0.2674 \\
+2 & 136 & 0.033203 & $0.033288\pm0.000052$ & 0.033758 & 0.03317 & 0.1207 \\
+3 & 3392 & 0.012939 & $0.013006\pm0.000033$ & 0.01331 & 0.012936 & 0.07046 \\
+4 & 107656 & 0.0064168 & $0.006468\pm0.000024$ & 0.0066867 & 0.0064287 & 0.04744 \\
+\bottomrule
+\end{tabular}}
+\caption{Limit law at $n=3$, $(\alpha,\beta)=(0.9,0.55)$: exact moments $|\mathcal Q_m|/64^m$ against Monte Carlo moments of $F(\Omega)$ ($2\times10^6$ draws; $\pm1$ s.e.) and of $K(X,x')$ ($4\times10^5$ Gaussian points per scale).}
+\label{tab:law}
+\end{table}
+
+\begin{table}[tbp]
+\centering\small
+\begin{tabular}{ccccc}
+\toprule
+$\beta$ & $\beta\tilde\sigma^2$ & MC $\E K^2$ & ratio to $(3/8)^6$ & ratio to $|\Qset(0^+)|/16^6$ \\
+\midrule
+0 & 0 & $(2.772\pm0.004)\times10^{-3}$ & 0.997 & 3.04 \\
+0.0001 & 0.0064 & $(2.771\pm0.004)\times10^{-3}$ & 0.996 & 3.04 \\
+0.0003 & 0.0192 & $(2.763\pm0.004)\times10^{-3}$ & 0.993 & 3.03 \\
+0.001 & 0.064 & $(2.679\pm0.004)\times10^{-3}$ & 0.963 & 2.94 \\
+0.003 & 0.192 & $(2.234\pm0.003)\times10^{-3}$ & 0.803 & 2.45 \\
+0.01 & 0.64 & $(1.425\pm0.002)\times10^{-3}$ & 0.513 & 1.56 \\
+0.03 & 1.92 & $(1.52\pm0.03)\times10^{-3}$ & 0.547 & 1.67 \\
+0.1 & 6.4 & $(1.39\pm0.03)\times10^{-3}$ & 0.498 & 1.52 \\
+0.3 & 19.2 & $(1.057\pm0.007)\times10^{-3}$ & 0.380 & 1.16 \\
+1 & 64 & $(9.39\pm0.03)\times10^{-4}$ & 0.338 & 1.03 \\
+\bottomrule
+\end{tabular}
+\caption{Crossover between product-kernel and entangled limits ($n=6$, $\alpha=0.5$, $\tilde\sigma=8$, $40$ training points, $6\times10^5$ test points with common random numbers; $\pm1$ s.e.\ across training points). $(3/8)^6=2.78\times10^{-3}$, $|\Qset(0^+)|/16^6=9.12\times10^{-4}$ (where $|\Qset(0^+)|:=|\Qset(\beta)|$ for any $\beta>0$).}
+\label{tab:cross}
+\end{table}
+
+\paragraph{Interaction-graph topology sweep.} \Cref{fig:graphs} and \cref{tab:graphs} test \cref{prop:graphs} and \cref{rem:complete} at $n=8$ ($\alpha=0.5$, $\beta=0.25$, $6000$ test points per scale) across five interaction graphs: Empty ($\beta=0$), Path $P_8$, Cycle $C_8$, Grid $2\times4$, and Complete $K_8$. At $\tilde\sigma=64$, Monte Carlo estimates match the exact Widom--Rowlinson limits $|\Qset(G)|/16^8$ within 4.3\% across all five topologies, tracing the monotonic drop in ratio to the Haar value $2/(d(d+1))$ from $12.86\times$ (Empty) through $2.73\times$ (Path), $2.26\times$ (Cycle) and $1.83\times$ (Grid) down to $1.002\times$ (Complete).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_graphs.png}
+\caption{Interaction-graph topology sweep at $n=8$ ($\alpha=0.5$, $\beta=0.25$). (a) Monte Carlo $\E[K_G(X,x')^2]$ versus $\tilde\sigma$ against exact Widom--Rowlinson limits $|\Qset(G)|/16^8$ (dashed) and Haar fidelity (dotted). (b) Ratio of exact and large-scale Monte Carlo ($\tilde\sigma=64$) second moments to Haar.}
+\label{fig:graphs}
+\end{figure}
+
+\begin{table}[tbp]
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccc}
+\toprule
+Interaction graph $G$ ($n=8$) & $|E|$ & $|\Qset(G)|$ & Exact $|\Qset(G)|/16^8$ & MC $\E K_G^2$ ($\tilde\sigma=64$) & Exact / Haar \\
+\midrule
+Empty ($\beta=0$) & 0 & 1,679,616 & $3.91\times10^{-4}$ & $(3.90\pm0.17)\times10^{-4}$ & 12.865 \\
+Path $P_n$ & 7 & 356,608 & $8.30\times10^{-5}$ & $(7.94\pm0.21)\times10^{-5}$ & 2.731 \\
+Cycle $C_n$ & 8 & 295,680 & $6.88\times10^{-5}$ & $(6.61\pm0.17)\times10^{-5}$ & 2.265 \\
+Grid $2\times 4$ & 10 & 238,848 & $5.56\times10^{-5}$ & $(5.73\pm0.15)\times10^{-5}$ & 1.829 \\
+Complete $K_n$ & 28 & 130,816 & $3.05\times10^{-5}$ & $(3.14\pm0.03)\times10^{-5}$ & 1.002 \\
+\midrule
+Haar-random ($d=256$) & -- & -- & $3.04\times10^{-5}$ & -- & 1.000 \\
+\bottomrule
+\end{tabular}}
+\caption{Interaction-graph topology sweep at $n=8$ ($\alpha=0.5$, $\beta=0.25$; $50$ training points, $6000$ test points at $\tilde\sigma=64$, $\pm1$ s.e.). Exact counts follow \cref{prop:graphs}.}
+\label{tab:graphs}
+\end{table}
+
+\subsection{Predictor energy, asymptotic risk and the intercept decomposition}\label{sec:energy_exp}
+For all 40 seeds ($N=240$) we evaluated $\bm a^\top\Ginf\bm a$ and the asymptotic risks of \cref{thm:orth} for both targets: the misspecified target $g_0$ of \cref{sec:bench} (Setting~1: $\E g_0=0.364$, $\Var g_0=0.231$) and the RKHS target $g_0^{\rm rkhs}$ of \cref{lem:rkhs}(2) (Setting~2: $\E g_0=0.943$, $\Var g_0=0.523$). For uncentered static QKRR on seed~0 of Setting~1, Monte Carlo energies (5 batches of $8000$ test points) at $\tilde\sigma=2.2,10,40,150$ are $0.02826\pm0.00031$, $0.01131\pm0.00008$, $0.01070\pm0.00008$, $0.01042\pm0.00008$ against $\bm a^\top\Ginf\bm a=0.01060$, and risks at $\tilde\sigma=10,40,150$ are $0.3118\pm0.0019$, $0.3168\pm0.0008$, $0.3149\pm0.0033$ against the predicted limit $0.3163$ (within 2.2 and 0.7 s.e.\ at $\tilde\sigma\ge40$). For \emph{intercepted} static QKRR \eqref{eq:krr_int} on seed~0, Monte Carlo risks at $\tilde\sigma=10,40,150$ are $0.2412\pm0.0016$, $0.2425\pm0.0017$, $0.2415\pm0.0011$ against \cref{thm:orth}'s limit $0.2437$.
+
+\Cref{tab:energy} reveals the critical decomposition of \cref{rem:filters}. Without an intercept, $c_{\bm a}$ is shrunk to 0.068 (Setting~1) and 0.229 (Setting~2), so mean-shrinkage bias $(\E g_0-c_{\bm a})^2$ accounts for over $95\%$ of the excess asymptotic risk above $\Var g_0$. Adding an unpenalized intercept \eqref{eq:krr_int} cuts the asymptotic risk sharply from 0.323 to 0.254 (Setting~1) and from 1.053 to 0.571 (Setting~2); yet $\hat b$ ($0.223$ and $0.750$) still undershoots $\E g_0$ because $f_{\bm a}$ carries nonzero in-distribution mean on the training sample, leaving both residual intercept bias ($0.0204$, $0.0387$) and orthogonal random-phase variance ($0.0029$, $0.0094$) strictly above $\Var g_0$. Note that $\Var g_0$ accounts for 90.8\% (Setting~1) and 91.6\% (Setting~2) of the intercepted asymptotic risk while $\bm a^\top\Gperp\bm a$ contributes only 1.1\% and 1.6\%; thus, although the kernel itself remains non-degenerate ($\Var\Kinf>0$), the intercepted predictor behaves practically like a constant with residual bias. At the benchmark scale $r=2.2$, the noise-free intercepted risks are 0.227 (Setting~1, vs.\ limit 0.254) and 0.519 (Setting~2, vs.\ limit 0.571; \cref{tab:energy}), reflecting remaining finite-scale covariance $\operatorname{Cov}(f_{\bm a}(X),g_0(Z))$ that vanishes as $\lambda_{\min}\to\infty$. \Cref{fig:scale} and \cref{tab:scale} track the finite-scale approach for uncentered QKRR: at $r=2.2$ predictor energy is 2.9$\times$ its limit while risk is already 84\% of its limit (0.270 vs.\ 0.323), with little sensitivity to $\lambda\in\{10^{-4},10^{-3},10^{-2}\}$ (normalised deviation 1.83--2.06 at $\tilde\sigma=2.2$, dropping to 0.08 at $\tilde\sigma=10$).
+
+\begin{table}[tbp]
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lcc}
+\toprule
+Quantity (static QKRR, $n=8$, $\lambda=10^{-3}$) & Setting 1 & Setting 2 \\
+\midrule
+Label energy $\|\bm y\|_{\mu_N}^2$ (training) & $0.369\pm0.025$ & $1.445\pm0.084$ \\
+Uncentered asymptotic energy $\bm a^\top\Ginf\bm a$ (\cref{thm:energy}) & $0.0093\pm0.0011$ & $0.0736\pm0.0058$ \\
+\quad constant part $c_{\bm a}^2$ & $0.0047\pm0.0010$ & $0.0527\pm0.0051$ \\
+\quad orthogonal part $\bm a^\top\Gperp\bm a$ & $0.0046\pm0.0003$ & $0.0209\pm0.0012$ \\
+Finite-scale OOD energy at $r=2.2$ (uncentered) & $0.0272\pm0.0063$ & $0.1683\pm0.0268$ \\
+RKHS bound $2^{-n}\|\hat f\|_{\RKHS}^2$ (\cref{prop:loewner}(3), realised) & $0.1445\pm0.0099$ & $0.4217\pm0.0177$ \\
+Bound $2^{-(n+2)}\|\hat f\|_{\RKHS}^2$ on $\bm a^\top\Gperp\bm a$ (realised) & $0.0361\pm0.0025$ & $0.1054\pm0.0044$ \\
+\quad a-priori bound $\|\bm y\|_{\mu_N}^2/(16\lambda2^n)$ & $0.0902\pm0.0060$ & $0.3529\pm0.0205$ \\
+Cauchy--Schwarz bound $N\|\bm a\|^2|\Qset|/16^n$ & $0.623\pm0.064$ & $1.116\pm0.057$ \\
+$\lambda^{-2}$ bound $\|\bm y\|_{\mu_N}^2\lambda^{-2}|\Qset|/16^n$ & $30.7\pm2.0$ & $120.0\pm7.0$ \\
+\midrule
+$\E g_0$ & $0.364$ & $0.943$ \\
+Risk $\Var g_0$ of optimal constant & $0.231$ & $0.523$ \\
+Uncentered limit constant $c_{\bm a}$ & $0.068\pm0.007$ & $0.229\pm0.011$ \\
+Uncentered asymptotic risk (\cref{thm:orth}) & $0.323\pm0.004$ & $1.053\pm0.015$ \\
+\midrule
+Intercepted fitted intercept $\hat b$ \eqref{eq:krr_int} & $0.223\pm0.024$ & $0.750\pm0.042$ \\
+Intercepted residual bias $(\E g_0-\hat b)^2$ & $0.0204\pm0.0067$ & $0.0387\pm0.0160$ \\
+Intercepted orthogonal noise $\bm a^\top\Gperp\bm a$ & $0.0029\pm0.0003$ & $0.0094\pm0.0011$ \\
+Intercepted finite-scale risk at $r=2.2$ (noise-free) & $0.227\pm0.027$ & $0.519\pm0.046$ \\
+Intercepted asymptotic risk (\cref{thm:orth}) & $0.254\pm0.007$ & $0.571\pm0.017$ \\
+\bottomrule
+\end{tabular}}
+\caption{Predictor energy and asymptotic risk decomposition for uncentered and intercepted static QKRR; mean $\pm$ s.d.\ over 40 seeds. $\E g_0$ and $\Var g_0$ use $4\times10^6$ Gaussian draws.}
+\label{tab:energy}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_scale.png}
+\caption{Approach to the asymptotic regime for uncentered static QKRR ($n=8$, $\lambda=10^{-3}$, 40 seeds, $6000$ Monte Carlo test points per seed and scale; bands $\pm1$ s.e.). (a) Mean energy divided by mean $\bm a^\top\Ginf\bm a$. (b) Risk versus $\tilde\sigma$ against \cref{thm:orth} (dashed) and $\Var g_0$ (dotted). (c) Normalised deviation $|\E\hat f^2-\bm a^\top\Ginf\bm a|/\bm a^\top\Ginf\bm a$ across $\lambda$ (Setting~1, 10 seeds). Vertical line: benchmark scale $\tilde\sigma=2.2$.}
+\label{fig:scale}
+\end{figure}
+
+\begin{table}[tbp]
+\centering\small
+\begin{tabular}{crcrc}
+\toprule
+& \multicolumn{2}{c}{Setting 1} & \multicolumn{2}{c}{Setting 2} \\
+$\tilde\sigma$ & energy / limit & risk & energy / limit & risk \\
+\midrule
+1 & 12.80 & $0.170\pm0.001$ & 7.91 & $0.313\pm0.003$ \\
+1.5 & 5.76 & $0.228\pm0.001$ & 4.01 & $0.662\pm0.003$ \\
+2.2 & 2.94 & $0.270\pm0.001$ & 2.30 & $0.857\pm0.003$ \\
+3 & 1.95 & $0.293\pm0.001$ & 1.66 & $0.937\pm0.003$ \\
+5 & 1.30 & $0.312\pm0.001$ & 1.22 & $1.009\pm0.004$ \\
+10 & 1.08 & $0.320\pm0.001$ & 1.05 & $1.043\pm0.003$ \\
+20 & 1.01 & $0.322\pm0.001$ & 1.01 & $1.053\pm0.004$ \\
+40 & 1.00 & $0.324\pm0.001$ & 1.00 & $1.052\pm0.003$ \\
+100 & 1.01 & $0.323\pm0.001$ & 1.00 & $1.051\pm0.003$ \\
+\midrule
+limit & 1 & 0.323 & 1 & 1.053 \\
+$\Var g_0$ & & 0.231 & & 0.523 \\
+\bottomrule
+\end{tabular}
+\caption{Mean predictor energy relative to mean $\bm a^\top\Ginf\bm a$, and mean risk $\E(\hat f-g_0)^2$ ($\pm1$ s.e.\ over 40 seeds), for uncentered static QKRR ($n=8$, $\lambda=10^{-3}$); $6000$ test points per seed and scale. Underlying data of \cref{fig:scale}.}
+\label{tab:scale}
+\end{table}
+
+\subsection{Controlled Gaussian scale-shift benchmark (Setting 1)}\label{sec:bench}
+\paragraph{Data and models.} Across 40 seeds ($n=8$), training ($N=240$) and ID ($N_{\rm id}=160$) covariates are $x=u\sim\mathcal N(0,I_8)$ while OOD ($N_{\rm ood}=160$) covariates are $x=\sigma_{\rm test}u$ with $\sigma_{\rm test}=2.2>\sqrt2$. Setting~B labels are $y=g_0(u)+\epsilon$ with $\epsilon\sim\mathcal N(0,0.05^2)$ and $g_0\notin\RKHS$ (\cref{lem:rkhs}(1)). Plug-in scales $\hat\sigma_j$ use independent 21-draw calibration windows (empirical log-error mean $-0.025$, s.d.\ $0.162$, matching theory $-0.025$ and $0.162$); oracle scales use the true $\sigma$. Alongside uncentered and intercepted QKRR, TT ($k=60,10,4$) and 1D bandwidth-CV QKRR ($c\in\{0.2,0.25,0.35,0.45,0.6,0.75,1,1.25\}$ at fixed $\lambda=10^{-3}$), we evaluate \emph{joint 2D cross-validation} (5-fold CV over $(c,\lambda)$ or $(\gamma,\lambda)$ with $\lambda\in\{10^{-5},10^{-4},10^{-3},10^{-2},10^{-1}\}$ and $\gamma\in\{0.03,0.06,0.125,0.25,0.5,1\}$) for adaptive QKRR, classical RBF, and a classical periodic Random Fourier Feature kernel $K_{\rm RFF}(x,x')=\frac1D\sum_{r=1}^D\cos(\omega_r^\top(x-x'))$ ($D=256$, $\omega_r\sim\mathcal N(0,2\gamma I_n)$), which also has a torus random-phase limit. We also include native 40-seed gradient-boosted trees (scikit-learn \texttt{HistGradientBoostingRegressor}, 200 iterations, max depth 4, learning rate $0.05$). DSD and linear ridge (which is orthogonal to $g_0$ by parity) are reported in \cref{app:filters}.
+
+\begin{table}[tbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccc}
+\toprule
+Model & ID MSE & OOD MSE & $\tau_{\rm rms}$ (OOD) & $\tau_{\max}$ (OOD) & $\|\hat f\|_{\RKHS}$ \\
+\midrule
+Zero predictor & $0.365\pm0.036$ & $0.369\pm0.029$ & -- & -- & -- \\
+Mean predictor & $0.232\pm0.025$ & $0.230\pm0.029$ & -- & -- & -- \\
+\midrule
+Static QKRR ($c=1$, uncentered) & $0.171\pm0.020$ & $0.272\pm0.025$ & 0.013 & 0.088 & 6.08 \\
+Static QKRR ($c=1$, intercept) & $0.178\pm0.021$ & $0.229\pm0.027$ & 0.013 & 0.088 & 5.72 \\
+\quad + TT, $k=60$ & $0.178\pm0.020$ & $0.269\pm0.025$ & 0.013 & 0.088 & 4.17 \\
+\quad + TT, $k=10$ & $0.180\pm0.019$ & $0.265\pm0.024$ & 0.013 & 0.088 & 3.47 \\
+\quad + TT, $k=4$ & $0.181\pm0.018$ & $0.266\pm0.024$ & 0.013 & 0.088 & 3.40 \\
+Static QKRR, 1D CV bandwidth & $0.108\pm0.014$ & $0.297\pm0.029$ & 0.027 & 0.140 & 4.83 \\
+Static QKRR, 2D CV (intercept) & $0.103\pm0.013$ & $0.340\pm0.053$ & 0.027 & 0.141 & 5.94 \\
+Static QKRR, oracle bandwidth$^\dagger$ & $0.167\pm0.036$ & $0.269\pm0.024$ & 0.014 & 0.092 & 6.00 \\
+\midrule
+Adaptive QKRR (plug-in $\hat\sigma$) & $0.174\pm0.020$ & $0.174\pm0.020$ & 0.022 & 0.160 & 6.14 \\
+Adaptive QKRR (plug-in, intercept) & $0.182\pm0.021$ & $0.180\pm0.023$ & 0.022 & 0.160 & 5.75 \\
+Adaptive QKRR (oracle $\sigma$) & $0.171\pm0.020$ & $0.171\pm0.019$ & 0.023 & 0.168 & 6.08 \\
+Adaptive QKRR (plug-in), 1D CV & $0.115\pm0.015$ & $0.113\pm0.014$ & 0.070 & 0.382 & 4.97 \\
+Adaptive QKRR (plug-in), 2D CV (intercept) & $0.115\pm0.015$ & $0.112\pm0.014$ & 0.074 & 0.392 & 5.69 \\
+\midrule
+RBF (raw) & $0.111\pm0.015$ & $0.381\pm0.036$ & 0.066 & 0.209 & 5.06 \\
+RBF (raw, intercept) & $0.111\pm0.016$ & $0.549\pm0.104$ & 0.066 & 0.209 & 4.94 \\
+RBF (standardized) & $0.118\pm0.016$ & $0.117\pm0.014$ & 0.231 & 0.675 & 5.10 \\
+RBF (standardized), 2D CV (intercept) & $0.110\pm0.015$ & $0.108\pm0.014$ & 0.101 & 0.473 & 5.53 \\
+\midrule
+RFF (raw, $D=256$) & $0.125\pm0.019$ & $0.424\pm0.038$ & 0.078 & 0.244 & 4.92 \\
+RFF (raw, intercept) & $0.124\pm0.019$ & $0.614\pm0.116$ & 0.078 & 0.244 & 4.78 \\
+RFF (standardized) & $0.133\pm0.020$ & $0.133\pm0.018$ & 0.234 & 0.678 & 4.94 \\
+RFF (standardized), 2D CV (intercept) & $0.134\pm0.018$ & $0.133\pm0.017$ & 0.197 & 0.611 & 3.33 \\
+\midrule
+HGBT (raw) & $0.070\pm0.011$ & $0.391\pm0.049$ & -- & -- & -- \\
+HGBT (standardized) & $0.079\pm0.010$ & $0.079\pm0.010$ & -- & -- & -- \\
+\bottomrule
+\end{tabular}}
+\caption{Setting~1 benchmark ($n=8$, $N=240$, scale ratio 2.2, 40 seeds, default $\lambda=10^{-3}$, $(\alpha,\beta)=(0.9,0.55)$; mean $\pm$ s.d.\ over seeds). TT: truncated Tikhonov; 2D CV tunes bandwidth and $\lambda$ jointly via 5-fold CV. $\tau_{\rm rms}=(\text{mean of }K^2)^{1/2}$ and $\tau_{\max}=$ mean over test points of $\max_i K(x,x_i)$ on the OOD sample. $^\dagger$Oracle bandwidth chosen on OOD labels (not a valid estimator). DSD and linear ridge are in \cref{app:filters}.}
+\label{tab:main}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_benchmark.png}
+\caption{Selected test MSEs on Setting~1 (\cref{tab:main}, mean $\pm$ s.d.\ over 40 seeds). Static models degrade out of distribution; standardised models preserve ID accuracy.}
+\label{fig:benchmark}
+\end{figure}
+
+\begin{table}[tbp]
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}
+\toprule
+Contrast (first $-$ second) & Mean difference & 95\% interval & First better & Holm $p$ \\
+\midrule
+Adaptive (plug-in) $-$ Static, OOD & $-0.098$ & $[-0.104,\,-0.092]$ & 40/40 & $<10^{-3}$ \\
+Adaptive (plug-in) $-$ Static, ID & $+0.004$ & $[+0.001,\,+0.006]$ & 12/40 & $0.014$ \\
+Static (intercept) $-$ Static (uncentered), OOD & $-0.043$ & $[-0.046,\,-0.040]$ & 40/40 & $<10^{-3}$ \\
+Static (intercept) $-$ Mean predictor, OOD & $-0.001$ & $[-0.004,\,+0.002]$ & 17/40 & $0.612$ \\
+Adaptive (plug-in, int.) $-$ Static (int.), OOD & $-0.049$ & $[-0.054,\,-0.045]$ & 40/40 & $<10^{-3}$ \\
+Adaptive (plug-in) $-$ Adaptive (oracle $\sigma$), OOD & $+0.003$ & $[+0.001,\,+0.005]$ & 13/40 & $0.015$ \\
+TT $k=60$ $-$ Static, OOD & $-0.003$ & $[-0.004,\,-0.002]$ & 30/40 & $<10^{-3}$ \\
+TT $k=10$ $-$ Static, OOD & $-0.007$ & $[-0.008,\,-0.005]$ & 37/40 & $<10^{-3}$ \\
+TT $k=4$ $-$ Static, OOD & $-0.006$ & $[-0.007,\,-0.004]$ & 36/40 & $<10^{-3}$ \\
+Static (1D CV bw) $-$ Static, OOD & $+0.025$ & $[+0.019,\,+0.031]$ & 2/40 & $<10^{-3}$ \\
+Static (oracle bw) $-$ Static, OOD & $-0.003$ & $[-0.005,\,-0.002]$ & 23/40 & $<10^{-3}$ \\
+Adaptive (plug-in) $-$ Static (oracle bw), OOD & $-0.095$ & $[-0.101,\,-0.089]$ & 40/40 & $<10^{-3}$ \\
+RBF (std.) $-$ Adaptive (plug-in), OOD, untuned & $-0.056$ & $[-0.062,\,-0.051]$ & 40/40 & $<10^{-3}$ \\
+RBF (std., 2D CV, int.) $-$ Adaptive (2D CV, int.), OOD & $-0.004$ & $[-0.006,\,-0.001]$ & 27/40 & $0.018$ \\
+RFF (std., 2D CV, int.) $-$ Adaptive (2D CV, int.), OOD & $+0.021$ & $[+0.017,\,+0.025]$ & 1/40 & $<10^{-3}$ \\
+HGBT (std.) $-$ Adaptive (2D CV, int.), OOD & $-0.033$ & $[-0.038,\,-0.029]$ & 40/40 & $<10^{-3}$ \\
+\bottomrule
+\end{tabular}}
+\caption{Paired differences in test MSE across the 40 seeds of \cref{tab:main}; negative values favour the first model; $95\%$ $t$-intervals (39 d.f.); \emph{Holm $p$}: two-sided paired-$t$ $p$-value adjusted by Holm's step-down procedure over the 16 contrasts of this table.}
+\label{tab:paired}
+\end{table}
+
+\paragraph{Findings.}
+\begin{enumerate}
+\item \textbf{Intercepted vs.\ uncentered degradation.} Uncentered static QKRR degrades from ID 0.171 to OOD 0.272 (factor 1.59), worse than the mean predictor (0.230). Adding an unpenalized intercept removes the $c_{\bm a}$-shrinkage penalty and lowers static OOD MSE by 0.043 to 0.229, statistically indistinguishable from the mean predictor (paired difference $-0.001$, Holm $p=0.612$) and approaching its intercepted asymptotic risk 0.254 (\cref{tab:energy}). Conversely, for raw RBF and raw RFF, adding an unpenalized intercept \emph{worsens} OOD MSE (0.381 to 0.549 for RBF; 0.424 to 0.614 for RFF) because the fitted intercept is negative ($-0.271$ and $-0.299$) to offset positive training-set kernel averages. Notably, on raw inputs all classical baselines degrade more severely than uncentered static QKRR at $r=2.2$ (OOD MSE 0.381 for RBF, 0.424 for RFF, and 0.391 for HGBT vs.\ 0.272).
+\item \textbf{Post-hoc filters and bandwidth tuning do not fix the shift.} TT changes uncentered static OOD MSE by at most 2.5\% ($-0.007$ at $k=10$) while raising training MSE from 0.0075 to 0.161 ($k=4$) and leaving $\tau_{\rm rms}$ unchanged. Full filter sensitivity (including TSVD pseudo-inverse and DSD, which worsens OOD MSE by $+0.016$) is in \cref{app:filters}. Bandwidth tuning via 1D or 2D CV lowers static ID MSE to 0.103--0.108 but \emph{raises} OOD MSE to 0.297--0.340; even an oracle static bandwidth reaches only 0.269.
+\item \textbf{Standardisation restores ID accuracy under Setting~B.} Adaptive QKRR brings OOD MSE back to ID level (uncentered: 0.174 vs.\ ID 0.174, OOD gain $-0.098$ in 40/40 seeds; intercepted: 0.180 vs.\ static intercepted 0.229, gain $-0.049$ in 40/40 seeds). Plug-in scales cost only 0.003 over oracle scales.
+\item \textbf{No quantum advantage under fair 2D tuning.} With joint 2D CV and intercept, standardised RBF (0.108) slightly outperforms adaptive QKRR (0.112) by 3.2\% (paired difference $-0.004$, interval $[-0.006,\,-0.001]$, Holm $p=0.018$); both outperform 2D-tuned standardised RFF (0.133). Untuned standardised HGBT achieves 0.079, beating 2D-tuned adaptive QKRR in all 40 seeds (paired difference $-0.033$).
+\end{enumerate}
+
+\paragraph{Setting~A control and hyperparameter robustness.} Replacing only the OOD labels by $y=g_0(x)+\epsilon$ (fixed in raw coordinates; $\Delta_{\rm target}=0.76$) eliminates any benefit of standardisation: OOD MSEs are 0.273 (zero), 0.406 (mean), 0.276 (static QKRR), 0.272 (raw RBF), whereas oracle-standardised adaptive QKRR (0.340) and standardised RBF (0.533) are strictly worse, confirming \cref{prop:risk}(3). Repeating Setting~1 at $(\alpha,\beta)=(0.5,0.25)$ (\cref{tab:robust}) yields an even larger OOD shift (static ID 0.108 to OOD 0.307; adaptive plug-in 0.114, paired difference $-0.193$ (interval $[-0.201,\,-0.184]$; adaptive better in 40/40 seeds)), and \cref{fig:lambda} shows standardisation helps across $\lambda\in[10^{-4},10^{-1}]$.
+
+\begin{table}[tbp]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Model & ID MSE & OOD MSE \\
+\midrule
+Static QKRR & $0.108\pm0.014$ & $0.307\pm0.026$ \\
+Static QKRR (intercept) & $0.101\pm0.013$ & $0.349\pm0.041$ \\
+\quad + TT, $k=60$ & $0.116\pm0.017$ & $0.296\pm0.026$ \\
+\quad + TT, $k=10$ & $0.125\pm0.017$ & $0.280\pm0.022$ \\
+\quad + TT, $k=4$ & $0.126\pm0.016$ & $0.281\pm0.021$ \\
+Adaptive QKRR (plug-in $\hat\sigma$) & $0.116\pm0.015$ & $0.114\pm0.015$ \\
+Adaptive QKRR (plug-in, intercept) & $0.112\pm0.014$ & $0.110\pm0.014$ \\
+Adaptive QKRR (oracle $\sigma$) & $0.108\pm0.014$ & $0.105\pm0.017$ \\
+\midrule
+RBF (standardized), reference & $0.118\pm0.016$ & $0.117\pm0.014$ \\
+\bottomrule
+\end{tabular}
+\caption{Robustness on Setting~1 with $(\alpha,\beta)=(0.5,0.25)$ ($\lambda=10^{-3}$, 40 seeds, mean $\pm$ s.d.\ over seeds). The RBF row does not depend on $(\alpha,\beta)$.}
+\label{tab:robust}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{fig_lambda.png}
+\caption{Test MSE versus $\lambda$ for static and adaptive (plug-in) QKRR on Setting~1 (mean $\pm$ s.d.\ over 40 seeds; solid: OOD, dashed: ID).}
+\label{fig:lambda}
+\end{figure}
+
+\subsection{Well-specified RKHS target (Setting 2)}\label{sec:setting2}
+Replacing the labels with $y=g_0^{\rm rkhs}(u)+\epsilon$ (seed $2000+s$, $\epsilon\sim\mathcal N(0,0.05^2)$) places the target inside $\RKHS$ with exact norm $\|g_0^{\rm rkhs}\|_{\RKHS}^2=896$ (\cref{lem:rkhs}(2)). At $\lambda=10^{-3}$, the in-sample $L^2(\mu_N)$ design bound of \cref{prop:risk}(2) is therefore non-vacuous---bias $\lambda\|g_0^{\rm rkhs}\|_{\RKHS}^2/4=0.224$ plus variance $\approx0.0020$ ($d_{\rm eff}\approx190.5$) against an actual empirical design error of $\approx0.015$---though it does not bound the out-of-sample $L^2(\mu_I)$ risk transferred by \cref{prop:risk}(1). Indeed, out-of-sample ID MSE is 0.315 (still 0.256 at $\lambda=10^{-9}$ on ten seeds vs.\ 0.297 at $\lambda=10^{-3}$), because $N=240$ is far smaller than the ambient RKHS dimension ($\dim\RKHS=38{,}761$ at $n=8$, \cref{sec:rkhs}), causing high estimation variance rather than regularisation bias.
+
+\Cref{tab:set2,tab:set2p} confirm the same structural picture. Uncentered static QKRR degrades from ID 0.315 to OOD 0.849 (factor 2.70, approaching asymptotic risk 1.053); fitting an intercept drops OOD MSE by 0.327 to 0.522 (indistinguishable from the mean predictor 0.519, Holm $p=1.000$, approaching intercepted asymptotic risk 0.571). TT filters never improve OOD MSE here. Standardisation restores OOD accuracy (uncentered adaptive plug-in 0.356; intercepted 0.319; 2D-CV intercepted 0.297), though plug-in scale estimation incurs a larger penalty over oracle scales here ($+0.046$, $0/40$ wins) than in Setting~1 ($+0.003$). Under joint 2D CV with intercept, adaptive QKRR (0.297) leads standardised RBF (0.317, paired difference $+0.019$, Holm $p<10^{-3}$) and standardised RFF (0.322, Holm $p<10^{-3}$)---an expected alignment effect since $g_0^{\rm rkhs}\in\RKHS$---yet untuned standardised HGBT still achieves the nominally lowest OOD MSE (0.282, paired difference vs.\ 2D-CV adaptive QKRR $-0.016$, Holm $p=0.052$).
+
+\begin{table}[tbp]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Model & ID MSE & OOD MSE \\
+\midrule
+Zero predictor & $1.407\pm0.114$ & $1.411\pm0.098$ \\
+Mean predictor & $0.533\pm0.052$ & $0.519\pm0.052$ \\
+\midrule
+Static QKRR ($c=1$, uncentered) & $0.315\pm0.033$ & $0.849\pm0.069$ \\
+Static QKRR ($c=1$, intercept) & $0.288\pm0.033$ & $0.522\pm0.047$ \\
+\quad + TT, $k=60$ & $0.348\pm0.038$ & $0.851\pm0.068$ \\
+\quad + TT, $k=10$ & $0.418\pm0.046$ & $0.864\pm0.070$ \\
+\quad + TT, $k=4$ & $0.450\pm0.051$ & $0.884\pm0.070$ \\
+Static QKRR, 1D CV bandwidth & $0.334\pm0.051$ & $0.859\pm0.084$ \\
+Static QKRR, 2D CV (intercept) & $0.280\pm0.040$ & $0.581\pm0.262$ \\
+Static QKRR, oracle bandwidth$^\dagger$ & $0.367\pm0.081$ & $0.805\pm0.068$ \\
+\midrule
+Adaptive QKRR (plug-in $\hat\sigma$) & $0.362\pm0.037$ & $0.356\pm0.037$ \\
+Adaptive QKRR (plug-in, intercept) & $0.330\pm0.036$ & $0.319\pm0.035$ \\
+Adaptive QKRR (oracle $\sigma$) & $0.315\pm0.033$ & $0.309\pm0.033$ \\
+Adaptive QKRR (plug-in), 1D CV & $0.337\pm0.045$ & $0.325\pm0.039$ \\
+Adaptive QKRR (plug-in), 2D CV (intercept) & $0.311\pm0.041$ & $0.297\pm0.038$ \\
+\midrule
+RBF (raw) & $0.350\pm0.052$ & $1.041\pm0.081$ \\
+RBF (raw, intercept) & $0.343\pm0.051$ & $0.661\pm0.096$ \\
+RBF (standardized) & $0.367\pm0.052$ & $0.343\pm0.038$ \\
+RBF (standardized), 2D CV (intercept) & $0.334\pm0.047$ & $0.317\pm0.032$ \\
+\midrule
+RFF (raw, $D=256$) & $0.376\pm0.060$ & $1.130\pm0.095$ \\
+RFF (raw, intercept) & $0.371\pm0.057$ & $0.769\pm0.121$ \\
+RFF (standardized) & $0.397\pm0.061$ & $0.371\pm0.049$ \\
+RFF (standardized), 2D CV (intercept) & $0.339\pm0.048$ & $0.322\pm0.034$ \\
+\midrule
+HGBT (raw) & $0.279\pm0.037$ & $0.496\pm0.058$ \\
+HGBT (standardized) & $0.288\pm0.035$ & $0.282\pm0.030$ \\
+\bottomrule
+\end{tabular}
+\caption{Setting~2 (well-specified target $g_0^{\rm rkhs}$), same protocol and parameters as \cref{tab:main}; 40 seeds, mean $\pm$ s.d.\ over seeds.}
+\label{tab:set2}
+\end{table}
+
+\begin{table}[tbp]
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}
+\toprule
+Contrast (first $-$ second) & Mean difference & 95\% interval & First better & Holm $p$ \\
+\midrule
+Adaptive (plug-in) $-$ Static, OOD & $-0.494$ & $[-0.512,\,-0.476]$ & 40/40 & $<10^{-3}$ \\
+Adaptive (plug-in) $-$ Static, ID & $+0.048$ & $[+0.044,\,+0.052]$ & 0/40 & $<10^{-3}$ \\
+Static (intercept) $-$ Static (uncentered), OOD & $-0.327$ & $[-0.342,\,-0.312]$ & 40/40 & $<10^{-3}$ \\
+Static (intercept) $-$ Mean predictor, OOD & $+0.003$ & $[-0.005,\,+0.012]$ & 17/40 & $1.000$ \\
+Adaptive (plug-in, int.) $-$ Static (int.), OOD & $-0.203$ & $[-0.213,\,-0.193]$ & 40/40 & $<10^{-3}$ \\
+Adaptive (plug-in) $-$ Adaptive (oracle $\sigma$), OOD & $+0.046$ & $[+0.041,\,+0.052]$ & 0/40 & $<10^{-3}$ \\
+TT $k=60$ $-$ Static, OOD & $+0.001$ & $[-0.002,\,+0.004]$ & 14/40 & $1.000$ \\
+TT $k=10$ $-$ Static, OOD & $+0.015$ & $[+0.008,\,+0.021]$ & 8/40 & $<10^{-3}$ \\
+TT $k=4$ $-$ Static, OOD & $+0.035$ & $[+0.027,\,+0.043]$ & 3/40 & $<10^{-3}$ \\
+Static (1D CV bw) $-$ Static, OOD & $+0.010$ & $[-0.013,\,+0.032]$ & 21/40 & $1.000$ \\
+Static (oracle bw) $-$ Static, OOD & $-0.045$ & $[-0.056,\,-0.033]$ & 36/40 & $<10^{-3}$ \\
+Adaptive (plug-in) $-$ Static (oracle bw), OOD & $-0.449$ & $[-0.466,\,-0.433]$ & 40/40 & $<10^{-3}$ \\
+RBF (std.) $-$ Adaptive (plug-in), OOD, untuned & $-0.012$ & $[-0.026,\,+0.002]$ & 23/40 & $0.352$ \\
+RBF (std., 2D CV, int.) $-$ Adaptive (2D CV, int.), OOD & $+0.019$ & $[+0.010,\,+0.029]$ & 16/40 & $<10^{-3}$ \\
+RFF (std., 2D CV, int.) $-$ Adaptive (2D CV, int.), OOD & $+0.024$ & $[+0.015,\,+0.034]$ & 11/40 & $<10^{-3}$ \\
+HGBT (std.) $-$ Adaptive (2D CV, int.), OOD & $-0.016$ & $[-0.027,\,-0.004]$ & 28/40 & $0.052$ \\
+\bottomrule
+\end{tabular}}
+\caption{Paired differences in test MSE across the 40 seeds of \cref{tab:set2} (Setting~2); negative values favour the first model; $95\%$ $t$-intervals (39 d.f.); \emph{Holm $p$}: two-sided paired-$t$ $p$-value adjusted by Holm's step-down procedure over the 16 contrasts of this table.}
+\label{tab:set2p}
+\end{table}%==============================================================================
+\section{Discussion, limitations and conclusions}\label{sec:discussion}
+\paragraph{Summary.} For quadratic IQP fidelity kernels under Gaussian covariance expansion ($\lambda_{\min}(\tilde\Sigma)\to\infty$ at fixed $n$), we proved distributional convergence of the test-vs-train kernel vector to a torus random-phase law (\cref{thm:law}), derived exact limiting first and second moments with $n$-independent non-asymptotic error bounds governed (for $\beta>0$) by $\max\{e^{-2\alpha^2\lambda_{\min}},(1+4\beta^2\lambda_{\min}^2)^{-1/2}\}$ on arbitrary interaction graphs (with the sharper $e^{-2n\alpha^2\lambda_{\min}}$ linear-phase term for the path first moment; \cref{lem:sv,thm:moments}), extended the second-moment count to arbitrary interaction graphs via the two-type Widom--Rowlinson partition function (\cref{prop:graphs}), and obtained exact asymptotic predictor energies, Loewner RKHS bounds, and asymptotic risk formulas with and without an intercept (\cref{thm:energy,prop:loewner,thm:orth}). No post-hoc spectral filter on the training Gram matrix can asymptotically beat the optimal constant predictor $\E g_0$ of risk $\Var g_0$ (\cref{cor:filters}).
+
+\paragraph{Empirical takeaways.} Separating intercept shrinkage from random-phase noise clarifies what happens at finite scale ($r=2.2$): most of uncentered static QKRR's excess OOD error above the mean predictor comes from penalising the nonzero target mean, whereas intercepted static QKRR drops directly to the mean-predictor level while still converging asymptotically above $\Var g_0$ due to residual intercept bias and orthogonal random-phase variance. Standardisation restores ID performance only when the target is scale-equivariant (Setting~B vs.\ Setting~A). Under fair 2D cross-validation, standardised RBF leads on the misspecified target, adaptive QKRR leads RBF and RFF on its own well-specified RKHS target, and untuned gradient-boosted trees achieve the lowest OOD error on the misspecified target and nominally lowest on the RKHS target (Holm $p=0.052$).
+
+\paragraph{Limitations.}
+(i) Asymptotics hold for fixed $n$ and $\lambda_{\min}(\tilde\Sigma)\to\infty$; the $r=2.2$ benchmark is pre-asymptotic, $\beta\downarrow0$ and $\lambda_{\min}\to\infty$ do not commute, and a sub-exponential joint limit $(n,\lambda_{\min}(n))\to\infty$ remains open; exact finite-scale evaluations for $n\le6$ suggest a polynomial relative-error rate $O(n/(\beta\lambda_{\min}))$ (\cref{rem:joint}), which remains open to prove.
+(ii) All simulations use exact statevectors; on shot-limited quantum hardware, estimating each $K(X,x_i)$ via independent $M_{\rm shots}$-shot direct overlap-probability measurements (e.g.\ compute--uncompute onto $|0\rangle^{\otimes n}$) adds predictor variance $\frac{\|\bm a\|_2^2}{M_{\rm shots}}(2^{-n}-|\Qset(\beta)|/16^n)\approx 2^{-n}\|\bm a\|_2^2/M_{\rm shots}$, whose ratio to $\bm a^\top\Gperp\bm a\le N\|\bm a\|_2^2|\Qset(\beta)|/16^n$ grows at least as $\Omega(N^{-1}(1.657)^n/M_{\rm shots})$, swamping the random-phase signal unless $M_{\rm shots}$ scales exponentially in $n$ \cite{thanasilp2024}.
+(iii) Gaussian covariates are assumed; heavy tails, serial dependence, and dependent scale estimation (where \cref{prop:risk}(4)'s independence assumption fails) are not covered; our plug-in scale experiments also assume access to an independent 21-draw local calibration window at deployment scale.
+(iv) Benchmarks are synthetic and no real financial data are evaluated; a credible empirical financial study requires strictly forward targets not constructed from rolling-standardised features and leakage-controlled calendar splits.
+
+\paragraph{Open directions.} Sub-exponential joint scaling limits; quantitative control of finite-scale corrections and shot noise; entangled analogues of \cref{prop:risk}(4) under mixing time series; and non-commuting data re-uploading circuits (\cref{rem:nonfact}) beyond the pullback class.
+
+%==============================================================================
+\appendix
+\crefalias{section}{appendix}
+\section{Additional filter sensitivity and legacy baselines}\label{app:filters}
+In addition to Tikhonov QKRR and Truncated Tikhonov (TT), we evaluated two further post-hoc spectral filters on the static QKRR Gram matrix: (i) the non-contractive conventional TSVD pseudo-inverse $\tilde\varphi_m=\hat\mu_m^{-1}\mathbb 1(\hat\mu_m>\tau)$ \cite{hansen1998}, and (ii) \emph{differential spectral damping} (DSD), a contractive heuristic $\tilde\varphi_m=(\hat\mu_m+\lambda/\rho_m^2)^{-1}$ with $\rho_m=\min\{1,\max\{\hat\delta_m/\hat\mu_1,\rho_{\min}\}\}$ and spectral gaps $\hat\delta_m=\min_{j\ne m}|\hat\mu_m-\hat\mu_j|$ motivated by the Davis--Kahan $\sin\Theta$ bound \cite{davis1970}. \Cref{tab:filt} reports sensitivity across thresholds $\tau$ and floors $\rho_{\min}$ on Setting~1 (40 seeds). DSD degrades OOD MSE by $+0.016$ across all floors (0/40 wins; only 2\% of normalised gaps fall below $10^{-4}$), and worsens Setting~2 OOD MSE by 0.153 (from 0.849 to 1.002). Conventional TSVD changes OOD MSE by at most 3\%, and the asymptotic energies $\bm a^\top\Ginf\bm a$ of all tested filters stay in $[0.0059,0.0117]$ against 0.0093 for Tikhonov. For reference, standardised linear ridge regression ($\alpha_{\rm ridge}=1$) attains ID/OOD MSE $0.242/0.240$ on Setting~1 (where $\E[u_k g_0(u)]=0$ by parity, so the optimal linear predictor is constant) and $0.406/0.395$ on Setting~2.
+
+\begin{table}[tbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccc}
+\toprule
+Filter & ID MSE & OOD MSE & $\Delta$ OOD vs.\ Tikhonov [95\% interval] & Holm $p$ & $\bm a^\top\Ginf\bm a$ \\
+\midrule
+Tikhonov (static QKRR) & 0.1707 & 0.2720 & -- & -- & 0.00925 \\
+TT, $k=60$ & 0.1778 & 0.2692 & $-0.003$ $[-0.004,\,-0.002]$ & $<10^{-3}$ & 0.01012 \\
+TT, $k=10$ & 0.1805 & 0.2651 & $-0.007$ $[-0.008,\,-0.005]$ & $<10^{-3}$ & 0.01141 \\
+TT, $k=4$ & 0.1811 & 0.2661 & $-0.006$ $[-0.007,\,-0.004]$ & $<10^{-3}$ & 0.01107 \\
+\midrule
+TSVD, $\tau=10^{-4}$ & 0.1667 & 0.2693 & $-0.003$ $[-0.003,\,-0.002]$ & $<10^{-3}$ & 0.01065 \\
+TSVD, $\tau=10^{-3}$ & 0.1667 & 0.2693 & $-0.003$ $[-0.003,\,-0.002]$ & $<10^{-3}$ & 0.01065 \\
+TSVD, $\tau=10^{-2}$ & 0.1785 & 0.2641 & $-0.008$ $[-0.010,\,-0.006]$ & $<10^{-3}$ & 0.01165 \\
+\midrule
+DSD, floor $10^{-2}$ & 0.2091 & 0.2880 & $+0.016$ $[+0.014,\,+0.018]$ & $<10^{-3}$ & 0.00595 \\
+DSD, floor $10^{-3}$ & 0.2091 & 0.2880 & $+0.016$ $[+0.014,\,+0.018]$ & $<10^{-3}$ & 0.00595 \\
+DSD, floor $10^{-4}$ & 0.2091 & 0.2880 & $+0.016$ $[+0.014,\,+0.018]$ & $<10^{-3}$ & 0.00595 \\
+DSD, floor $10^{-6}$ & 0.2091 & 0.2880 & $+0.016$ $[+0.014,\,+0.018]$ & $<10^{-3}$ & 0.00595 \\
+DSD, floor $10^{-8}$ & 0.2091 & 0.2880 & $+0.016$ $[+0.014,\,+0.018]$ & $<10^{-3}$ & 0.00595 \\
+\bottomrule
+\end{tabular}}
+\caption{Filter sensitivity on Setting~1 (40 seeds, static QKRR, $\lambda=10^{-3}$): TT (contractive), TSVD pseudo-inverse (not contractive), and DSD across floors $\rho_{\min}$. Holm-adjusted $p$-values over 11 contrasts.}
+\label{tab:filt}
+\end{table}
+
+\section{Reproducibility}\label{app:repro}
+Every number, table and figure is regenerated from the accompanying code and datasets using NumPy, SciPy, pandas, Matplotlib and scikit-learn (double-precision exact statevector simulation; fixed RNG seeds; no external CSV dependencies). Core scripts: \texttt{extract\_\allowbreak dataset.py}, \texttt{make\_\allowbreak dataset\_\allowbreak 40.py}, \texttt{make\_\allowbreak rkhs\_\allowbreak dataset.py} (dataset generation), \texttt{run\_\allowbreak experiments.py} (Settings~1 and 2 benchmarks, intercepted and 2D-CV solvers, classical RBF/RFF/gradient-boosting baselines, robustness, $\lambda$ sweep, moment sweeps, exact $n=3$ check), \texttt{graph\_\allowbreak topology\_\allowbreak sweep.py} (five-graph sweep and \cref{fig:graphs}), \texttt{energy\_\allowbreak check.py} and \texttt{energy\_\allowbreak check\_\allowbreak intercept.py} (exact $\bm a^\top\Ginf\bm a$ and intercepted/uncentered asymptotic risks), \texttt{scale\_\allowbreak curve.py}, \texttt{scale\_\allowbreak lambda.py}, \texttt{check\_\allowbreak limit\_\allowbreak law.py}, \texttt{crossover.py}, \texttt{check\_\allowbreak finite\_\allowbreak G.py}, \texttt{check\_\allowbreak graphs.py}, \texttt{filter\_\allowbreak sensitivity.py}, \texttt{setting\_\allowbreak a.py}, \texttt{lambda\_\allowbreak best\_\allowbreak setting2.py}, \texttt{check\_\allowbreak relative\_\allowbreak error.py} and \texttt{verify\_\allowbreak theory.py}.
+
+\paragraph{Brute-force checks.} Exhaustive enumeration confirms that $|\Qset(\beta)|$ equals $6$, $28$, $136$, $656$, $3168$, $15296$, $73856$, $356608$ for $n=1,\dots,8$; \cref{prop:graphs} on 11 graphs with $n\le5$ (paths, cycles, stars, complete, empty, disconnected and triangle-plus-pendant); \cref{prop:loewner}(1) for $n=3,4,5$; exact RKHS dimensions $\dim\RKHS=13,49,185,705,2681,10193,38761$ for $n=2,\dots,8$ and exact finite-scale relative errors for $n\le6$; the exact RKHS norm \cref{lem:rkhs}(2) via Gram pseudoinverses for $n=2,3,4$; and \cref{prop:finite} against Monte Carlo at $n=3$.
+
+\FloatBarrier
+\begin{thebibliography}{99}\small
+\bibitem{havlicek2019} V.~Havl\'{\i}\v{c}ek, A.~D.~C\'orcoles, K.~Temme, A.~W.~Harrow, A.~Kandala, J.~M.~Chow, J.~M.~Gambetta, Supervised learning with quantum-enhanced feature spaces, \emph{Nature} \textbf{567}, 209--212 (2019).
+\bibitem{schuld2019} M.~Schuld, N.~Killoran, Quantum machine learning in feature Hilbert spaces, \emph{Phys.\ Rev.\ Lett.} \textbf{122}, 040504 (2019).
+\bibitem{thanasilp2024} S.~Thanasilp, S.~Wang, M.~Cerezo, Z.~Holmes, Exponential concentration in quantum kernel methods, \emph{Nat.\ Commun.} \textbf{15}, 5200 (2024).
+\bibitem{shaydulin2022} R.~Shaydulin, S.~M.~Wild, Importance of kernel bandwidth in quantum machine learning, \emph{Phys.\ Rev.\ A} \textbf{106}, 042407 (2022).
+\bibitem{canatar2023} A.~Canatar, E.~Peters, C.~Pehlevan, S.~M.~Wild, R.~Shaydulin, Bandwidth enables generalization in quantum kernel models, \emph{Transactions on Machine Learning Research} (2023).
+\bibitem{hubregtsen2022} T.~Hubregtsen, D.~Wierichs, E.~Gil-Fuster, P.-J.~H.~S.~Derks, P.~K.~Faehrmann, J.~J.~Meyer, Training quantum embedding kernels on near-term quantum computers, \emph{Phys.\ Rev.\ A} \textbf{106}, 042431 (2022).
+\bibitem{huang2021} H.-Y.~Huang, M.~Broughton, M.~Mohseni, R.~Babbush, S.~Boixo, H.~Neven, J.~R.~McClean, Power of data in quantum machine learning, \emph{Nat.\ Commun.} \textbf{12}, 2631 (2021).
+\bibitem{kubler2021} J.~M.~K\"ubler, S.~Buchholz, B.~Sch\"olkopf, The inductive bias of quantum kernels, \emph{Advances in Neural Information Processing Systems} \textbf{34} (2021).
+\bibitem{repetto2026} V.~Repetto, S.~Melchionna, R.~D'Aurizio, Expressivity of IQP feature-map quantum kernels via reproducing kernel Hilbert spaces, arXiv:2610.23692 (2026).
+\bibitem{ma2023} C.~Ma, R.~Pathak, M.~J.~Wainwright, Optimally tackling covariate shift in RKHS-based nonparametric regression, \emph{Ann.\ Statist.} \textbf{51}(2), 738--761 (2023).
+\bibitem{shimodaira2000} H.~Shimodaira, Improving predictive inference under covariate shift by weighting the log-likelihood function, \emph{J.\ Statist.\ Plann.\ Inference} \textbf{90}, 227--244 (2000).
+\bibitem{aronszajn1950} N.~Aronszajn, Theory of reproducing kernels, \emph{Trans.\ Amer.\ Math.\ Soc.} \textbf{68}, 337--404 (1950).
+\bibitem{kuipers1974} L.~Kuipers, H.~Niederreiter, \emph{Uniform Distribution of Sequences}, Wiley, New York (1974).
+\bibitem{collins2006} B.~Collins, P.~\'Sniady, Integration with respect to the Haar measure on unitary, orthogonal and symplectic group, \emph{Commun.\ Math.\ Phys.} \textbf{264}(3), 773--795 (2006).
+\bibitem{widom1970} B.~Widom, J.~S.~Rowlinson, New model for the study of liquid--vapor phase transitions, \emph{J.\ Chem.\ Phys.} \textbf{52}(4), 1670--1684 (1970).
+\bibitem{brightwell1999} G.~R.~Brightwell, O.~H\"aggstr\"om, P.~Winkler, Nonmonotonic behavior in hard-core and Widom--Rowlinson models, \emph{J.\ Stat.\ Phys.} \textbf{94}, 415--435 (1999).
+\bibitem{gerfo2008} L.~Lo~Gerfo, L.~Rosasco, F.~Odone, E.~De~Vito, A.~Verri, Spectral algorithms for supervised learning, \emph{Neural Comput.} \textbf{20}(7), 1873--1897 (2008).
+\bibitem{hansen1998} P.~C.~Hansen, \emph{Rank-Deficient and Discrete Ill-Posed Problems}, SIAM, Philadelphia (1998).
+\bibitem{davis1970} C.~Davis, W.~M.~Kahan, The rotation of eigenvectors by a perturbation.\ III, \emph{SIAM J.\ Numer.\ Anal.} \textbf{7}(1), 1--46 (1970).
+\bibitem{caponnetto2007} A.~Caponnetto, E.~De~Vito, Optimal rates for the regularized least-squares algorithm, \emph{Found.\ Comput.\ Math.} \textbf{7}(3), 331--368 (2007).
+\bibitem{perezsalinas2020} A.~P\'erez-Salinas, A.~Cervera-Lierta, E.~Gil-Fuster, J.~I.~Latorre, Data re-uploading for a universal quantum classifier, \emph{Quantum} \textbf{4}, 226 (2020).
+\bibitem{holm1979} S.~Holm, A simple sequentially rejective multiple test procedure, \emph{Scand.\ J.\ Statist.} \textbf{6}(2), 65--70 (1979).
+\bibitem{smirnov1948} N.~Smirnov, Table for estimating the goodness of fit of empirical distributions, \emph{Ann.\ Math.\ Statist.} \textbf{19}(2), 279--281 (1948).
+\bibitem{bremner2016} M.~J.~Bremner, A.~Montanaro, D.~J.~Shepherd, Average-case complexity versus approximate simulation of commuting quantum computations, \emph{Phys.\ Rev.\ Lett.} \textbf{117}, 080501 (2016).
+\bibitem{hangleiter2018} D.~Hangleiter, J.~Bermejo-Vega, M.~Schwarz, J.~Eisert, Anticoncentration theorems for schemes showing a quantum speedup, \emph{Quantum} \textbf{2}, 65 (2018).
+\bibitem{schuld2021} M.~Schuld, R.~Sweke, J.~J.~Meyer, Effect of data encoding on the expressive power of variational quantum-machine-learning models, \emph{Phys.\ Rev.\ A} \textbf{103}, 032430 (2021).
+\bibitem{bohr1947} H.~Bohr, \emph{Almost Periodic Functions}, Chelsea Publishing, New York (1947).
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,43 @@
+\subsection{The RKHS of the kernel and exact norms}\label{sec:rkhs}
+Since $K(x,x')=4^{-n}\sum_{z,w}\cos\big(\Delta_{z,w}(x)-\Delta_{z,w}(x')\big)$ and the $2^n$ diagonal terms $z=w$ sum to $2^{-n}$, we have $K=2^{-n}+\sum_{z\ne w}\big(\phi^{\cos}_{z,w}\otimes\phi^{\cos}_{z,w}+\phi^{\sin}_{z,w}\otimes\phi^{\sin}_{z,w}\big)$ with $\phi^{\cos}_{z,w}=2^{-n}\cos\Delta_{z,w}$ and $\phi^{\sin}_{z,w}=2^{-n}\sin\Delta_{z,w}$. A kernel $\sum_r \phi_r\otimes\phi_r$ with finitely many real functions has RKHS $\operatorname{span}\{\phi_r\}$ and $\|f\|_{\RKHS}^2=\min\{\sum_r\vartheta_r^2 : f=\sum_r\vartheta_r\phi_r\}$ \cite{aronszajn1950}. Grouping identical unordered phases $\{\pm\Delta\}$ shows that
+\begin{equation}
+\RKHS=\operatorname{span}_{\R}\big\{1,\ \cos\Delta_{z,w},\ \sin\Delta_{z,w}:\ z\ne w\big\}.
+\label{eq:rkhs}
+\end{equation}
+
+\begin{lemma}[Exponentials of distinct polynomial phases]\label{lem:indep}
+Let $P_1,\dots,P_m$ be pairwise distinct real polynomials on $\R^n$ without constant term, and let $p_1,\dots,p_m$ be complex polynomials such that $\sum_{k=1}^m p_k(x)e^{iP_k(x)}=0$ for all $x\in\R^n$. Then $p_k\equiv0$ for every $k$. In particular, $\{e^{iP_k}\}_{k=1}^m$ is linearly independent over $\C$.
+\end{lemma}
+\begin{proof}
+We induct on $m$; the case $m=1$ is immediate since $e^{iP_1(x)}\ne0$. Suppose $m\ge2$. If $p_1\equiv0$, the claim follows directly from the induction hypothesis; assume $p_1\not\equiv0$ and let $d_1=\deg p_1\ge0$. Dividing by $e^{iP_1(x)}$ yields
+\[
+p_1(x)+\sum_{k=2}^m p_k(x)\,e^{iQ_k(x)}=0,\qquad Q_k:=P_k-P_1.
+\]
+Each $Q_k$ is a nonzero real polynomial without constant term, hence nonconstant, so $\{v\in\R^n:\partial_v Q_k\equiv0\}$ is a proper linear subspace of $\R^n$. Since $\R^n$ is not a finite union of proper subspaces, there exists $v\in\R^n$ such that $\partial_v Q_k\not\equiv0$ for all $k\ge2$. For each $k\ge2$, define the differential operator $D_k q:=\partial_v q+i q\,\partial_v Q_k$ on polynomials, so that $\partial_v(q\,e^{iQ_k})=(D_k q)\,e^{iQ_k}$. If $q\not\equiv0$, then $\deg(\partial_v q)<\deg q\le\deg(q\,\partial_v Q_k)$ (using $\deg 0=-\infty$, and noting that $\deg(\partial_v Q_k)\ge0$ even when $Q_k$ is linear), so the leading homogeneous part of $D_k q$ is nonzero and $D_k q\not\equiv0$. By induction on $r\ge1$, $q\not\equiv0$ implies $D_k^r q\not\equiv0$. Applying $\partial_v^{d_1+1}$ annihilates $p_1$ (as $\partial_v$ strictly lowers degree) and yields
+\[
+\sum_{k=2}^m \big(D_k^{d_1+1} p_k\big)(x)\,e^{iQ_k(x)}=0,
+\]
+a relation with $m-1$ pairwise distinct phases without constant term. By the induction hypothesis, $D_k^{d_1+1}p_k\equiv0$ for all $k\ge2$, whence $p_k\equiv0$ for all $k\ge2$, and therefore $p_1\equiv0$, a contradiction.
+\end{proof}
+
+By \cref{lem:indep}, the constant $1$ together with $\{\cos\Delta,\sin\Delta\}$ over distinct nonzero unordered phases $\{\pm\Delta\}$ forms an orthogonal basis of $\RKHS$: specifically, letting $M(\Delta):=\#\{(z,w):\Delta_{z,w}\in\{\Delta,-\Delta\}\}$ for any nonzero phase $\Delta$, we have $\|1\|_{\RKHS}^2=2^n$ and $\|\cos\Delta\|_{\RKHS}^2=\|\sin\Delta\|_{\RKHS}^2=4^n/M(\Delta)$. Explicitly, $\dim\RKHS=1+2U_n$, where $U_n$ is the number of distinct nonzero unordered phases $\{\pm\Delta_{z,w}\}$; enumeration gives $\dim\RKHS=13,49,185,705,2681,10193,38761$ for $n=2,\dots,8$ (against $4^8=65{,}536$).
+
+\begin{lemma}[Membership and exact RKHS norm]\label{lem:rkhs}
+Let $\beta>0$ and $n\ge2$.
+\begin{enumerate}
+\item The target $g_0(u)=\frac{0.65}{\sqrt n}\sum_{j=1}^n\cos(2\alpha u_j)+\frac{0.35}{\sqrt{n-1}}\sum_{j=1}^{n-1}\sin(2\beta u_j u_{j+1})$ does not belong to $\RKHS$.
+\item The target $g_0^{\rm rkhs}(u)=\frac1{\sqrt n}\sum_{j=1}^n\cos\big(2\alpha u_j+2\beta u_j(u_{j-1}+u_{j+1})\big)$ (with $u_0=u_{n+1}=0$) belongs to $\RKHS$, with exact norm
+\[
+\|g_0^{\rm rkhs}\|_{\RKHS}^2 = 2^{n+2}\frac{n-1}{n}.
+\]
+In particular, at $n=8$, $\|g_0^{\rm rkhs}\|_{\RKHS}^2=896$ and $\|g_0^{\rm rkhs}\|_{\RKHS}\approx29.93$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) By \eqref{eq:rkhs}, every $f\in\RKHS$ is a finite linear combination of $e^{i\nu}$ with $\nu\in\{\Delta_{z,w}\}$. Writing $g_0$ in complex exponentials gives nonzero coefficients on $e^{\pm2i\alpha u_j}$ and $e^{\pm2i\beta u_j u_{j+1}}$. By \cref{lem:indep} this representation is unique, so $g_0\in\RKHS$ would force each phase to equal some $\Delta_{z,w}$. The phase $2\alpha u_j$ requires $\xi_{z,w}=2\alpha e_j$ and $A_{z,w}=0$, i.e.\ $z$ and $w$ differ only at site $j$; since $n\ge2$, site $j$ has a neighbour $k$, giving $(A_{z,w})_{jk}=\frac12(z_j z_k-w_j w_k)=z_j z_k\ne0$, a contradiction. The phase $2\beta u_j u_{j+1}$ requires $\xi_{z,w}=0$, hence $z=w$ and $A_{z,w}=0$, again a contradiction.
+
+(2) Let $P_j(u):=2\alpha u_j+2\beta u_j(u_{j-1}+u_{j+1})$. A pair $(z,w)$ satisfies $\Delta_{z,w}=P_j$ iff $z_j=-w_j=1$, $z_k=w_k$ for $k\ne j$, and $z_k=1$ for every neighbour $k\in N(j)$ of $j$ on the path (because flipping site $j$ changes bond $\{j,k\}$ by $2z_j z_k u_j u_k$, which equals $2u_j u_k$ iff $z_k=1$). The remaining $n-|N[\{j\}]|$ spins are free, giving $2^{n-|N[\{j\}]|}$ pairs with $\Delta_{z,w}=P_j$, and equally many reversed pairs $(w,z)$ with $\Delta_{w,z}=-P_j$. Hence $M(P_j)=2^{n+1-|N[\{j\}]|}$, which equals $2^{n-1}$ for the two endpoints $j\in\{1,n\}$ ($|N[\{j\}]|=2$) and $2^{n-2}$ for the $n-2$ interior sites ($|N[\{j\}]|=3$). Since the $n$ unordered phases $\{\pm P_j\}$ are pairwise distinct, \cref{lem:indep} implies orthogonality in $\RKHS$, so
+\[
+\|g_0^{\rm rkhs}\|_{\RKHS}^2 = \frac1n\sum_{j=1}^n \frac{4^n}{M(P_j)} = \frac1n\Big(2\cdot\frac{4^n}{2^{n-1}}+(n-2)\frac{4^n}{2^{n-2}}\Big)=2^{n+2}\frac{n-1}{n}.\qedhere
+\]
+\end{proof}

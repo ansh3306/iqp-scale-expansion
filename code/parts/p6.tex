@@ -1,0 +1,90 @@
+%==============================================================================
+\section{Numerical experiments}\label{sec:experiments}
+All numbers and figures are generated from the code in \cref{app:repro} using double-precision statevector simulation. Unless noted otherwise, $(\alpha,\beta)=(@@ALPHA@@,@@BETA@@)$, $\lambda=10^{-3}$, and $n=8$ qubits across @@NSEED@@ independent datasets (seeds $1000,\dots,1039$). Paired differences carry $95\%$ $t$-intervals ($@@DF@@$ degrees of freedom) with two-sided paired $t$-tests adjusted by Holm's step-down procedure \cite{holm1979} over the contrasts within each table.
+
+\subsection{Moment sweeps, limit law, crossover and graph topology}\label{sec:graph_exp}
+\paragraph{Moment sweeps.} \Cref{fig:moments}(a) uses $(\alpha,\beta)=(0.5,0.25)$, $n=8$, $100$ training points $x_i\sim\mathcal N(0,I_8)$ and $2000$ test points per scale. At $r=20$, $\widehat{\E}K=@@K_r20@@$ (limit $2^{-8}=3.91\times10^{-3}$), $\widehat{\E}K^2=@@M2_r20@@$ (isotropic) and $@@M2a_r20@@$ (anisotropic, $\tilde\sigma_j=r\nu_j$ with $\nu_j$ linearly spaced in $[0.80,1.35]$; limit $|\Qset|/16^8=8.30\times10^{-5}$), and $\widehat{\E}K_{\rm sep}^2=@@M2s_r20@@$ (limit $(3/8)^8=3.91\times10^{-4}$). Convergence is slow: at $r=2$, $\widehat{\E}K^2=@@M2_r2@@$ ($\approx12\times$ the limit), confirming that $r=2.2$ is pre-asymptotic. \Cref{fig:moments}(b) and \cref{tab:panelb} sweep $n=2,\dots,10$ at $\tilde\sigma=10$: the entangled second moment lies within $1.06$--$1.23\times$ its limit and the product kernel within @@SEP_MIN@@--@@SEP_MAX@@$\times$ (max deviation @@SEP_DEV@@ s.e.). \Cref{fig:moments}(c) verifies \cref{lem:gauss} at $n=3$: summing all $4096$ closed-form Gaussian integrals matches Monte Carlo ($2\times10^5$ samples) within @@PC_DEV@@ s.e.\ across all 11 scales, decaying from @@PC_E22@@ at $\tilde\sigma=2.2$ ($@@PC_R22@@\times$ the limit $0.0332$) to @@PC_E40@@ at $\tilde\sigma=40$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_moments.png}
+\caption{Kernel moments under scale expansion ($\alpha=0.5$, $\beta=0.25$). (a) $n=8$: Monte Carlo moments versus scale ratio $r$; dashed/dotted lines show $2^{-8}$, $|\Qset(\beta)|/16^8$ and $(3/8)^8$. (b) Dimension sweep at $\tilde\sigma=10$. (c) $n=3$: exact finite-scale second moment (\cref{lem:gauss}) versus Monte Carlo and the limit. Error bars are $\pm1$ s.e.}
+\label{fig:moments}
+\end{figure}
+
+@@T_PANELB@@
+
+\paragraph{Limit law and crossover in $\beta$.} At $n=3$, $(\alpha,\beta)=(0.9,0.55)$, \cref{tab:law} compares exact limiting moments $|\mathcal Q_m|/64^m$ with Monte Carlo moments of $F(\Omega)$ ($2\times10^6$ draws) and of $K(X,x')$ ($4\times10^5$ draws per scale). Two-sample Kolmogorov--Smirnov distances \cite{smirnov1948} (comparing $4\times10^5$ draws of $K(X,x')$ against $4\times10^5$ draws of $F(\Omega)$, $5\%$ critical value @@KSCRIT@@) drop from @@KS1@@ ($\tilde\sigma=1$) and @@KS22@@ ($\tilde\sigma=2.2$) to @@KS5@@ ($\tilde\sigma=5$), @@KS20@@ ($\tilde\sigma=20$) and @@KS80@@ ($\tilde\sigma=80$, statistically indistinguishable). \Cref{tab:cross} confirms \cref{rem:joint}: $\E K^2$ stays within @@CR_LOW@@\% of $(3/8)^6$ for $\beta\tilde\sigma^2\le0.02$ and reaches within @@CR_HIGH@@\% of $|\Qset(\beta)|/16^6$ at $\beta\tilde\sigma^2=64$.
+
+@@T_LAW@@
+
+@@T_CROSS@@
+
+\paragraph{Interaction-graph topology sweep.} \Cref{fig:graphs} and \cref{tab:graphs} test \cref{prop:graphs} and \cref{rem:complete} at $n=8$ ($\alpha=0.5$, $\beta=0.25$, $6000$ test points per scale) across five interaction graphs: Empty ($\beta=0$), Path $P_8$, Cycle $C_8$, Grid $2\times4$, and Complete $K_8$. At $\tilde\sigma=64$, Monte Carlo estimates match the exact Widom--Rowlinson limits $|\Qset(G)|/16^8$ within @@GT_MAXERR@@\% across all five topologies, tracing the monotonic drop in ratio to the Haar value $2/(d(d+1))$ from $@@GT_EMP_H@@\times$ (Empty) through $@@GT_PATH_H@@\times$ (Path), $@@GT_CYC_H@@\times$ (Cycle) and $@@GT_GRID_H@@\times$ (Grid) down to $@@GT_COMP_H@@\times$ (Complete).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_graphs.png}
+\caption{Interaction-graph topology sweep at $n=8$ ($\alpha=0.5$, $\beta=0.25$). (a) Monte Carlo $\E[K_G(X,x')^2]$ versus $\tilde\sigma$ against exact Widom--Rowlinson limits $|\Qset(G)|/16^8$ (dashed) and Haar fidelity (dotted). (b) Ratio of exact and large-scale Monte Carlo ($\tilde\sigma=64$) second moments to Haar.}
+\label{fig:graphs}
+\end{figure}
+
+@@T_GRAPHS@@
+
+\subsection{Predictor energy, asymptotic risk and the intercept decomposition}\label{sec:energy_exp}
+For all @@NSEED@@ seeds ($N=@@NTR@@$) we evaluated $\bm a^\top\Ginf\bm a$ and the asymptotic risks of \cref{thm:orth} for both targets: the misspecified target $g_0$ of \cref{sec:bench} (Setting~1: $\E g_0=@@EG1@@$, $\Var g_0=@@VG1@@$) and the RKHS target $g_0^{\rm rkhs}$ of \cref{lem:rkhs}(2) (Setting~2: $\E g_0=@@EG2@@$, $\Var g_0=@@VG2@@$). For uncentered static QKRR on seed~0 of Setting~1, Monte Carlo energies (5 batches of $8000$ test points) at $\tilde\sigma=2.2,10,40,150$ are $@@MC22@@$, $@@MC10@@$, $@@MC40@@$, $@@MC150@@$ against $\bm a^\top\Ginf\bm a=@@ASYM0@@$, and risks at $\tilde\sigma=10,40,150$ are $@@MR10@@$, $@@MR40@@$, $@@MR150@@$ against the predicted limit $@@LIM0@@$ (within @@MCTOL@@ and @@MRTOL@@ s.e.\ at $\tilde\sigma\ge40$). For \emph{intercepted} static QKRR \eqref{eq:krr_int} on seed~0, Monte Carlo risks at $\tilde\sigma=10,40,150$ are $@@IMR10@@$, $@@IMR40@@$, $@@IMR150@@$ against \cref{thm:orth}'s limit $@@ILIM0@@$.
+
+\Cref{tab:energy} reveals the critical decomposition of \cref{rem:filters}. Without an intercept, $c_{\bm a}$ is shrunk to @@CA1@@ (Setting~1) and @@CA2@@ (Setting~2), so mean-shrinkage bias $(\E g_0-c_{\bm a})^2$ accounts for over $95\%$ of the excess asymptotic risk above $\Var g_0$. Adding an unpenalized intercept \eqref{eq:krr_int} cuts the asymptotic risk sharply from @@LIMMSE@@ to @@LIMMSE_INT@@ (Setting~1) and from @@S2_LIM@@ to @@S2_LIM_INT@@ (Setting~2); yet $\hat b$ ($@@BHAT1@@$ and $@@BHAT2@@$) still undershoots $\E g_0$ because $f_{\bm a}$ carries nonzero in-distribution mean on the training sample, leaving both residual intercept bias ($@@IBIAS1@@$, $@@IBIAS2@@$) and orthogonal random-phase variance ($@@IPERP1@@$, $@@IPERP2@@$) strictly above $\Var g_0$. Note that $\Var g_0$ accounts for @@VARPCT1@@\% (Setting~1) and @@VARPCT2@@\% (Setting~2) of the intercepted asymptotic risk while $\bm a^\top\Gperp\bm a$ contributes only @@PERPPCT1@@\% and @@PERPPCT2@@\%; thus, although the kernel itself remains non-degenerate ($\Var\Kinf>0$), the intercepted predictor behaves practically like a constant with residual bias. At the benchmark scale $r=2.2$, the noise-free intercepted risks are @@IFIN1@@ (Setting~1, vs.\ limit @@LIMMSE_INT@@) and @@IFIN2@@ (Setting~2, vs.\ limit @@S2_LIM_INT@@; \cref{tab:energy}), reflecting remaining finite-scale covariance $\operatorname{Cov}(f_{\bm a}(X),g_0(Z))$ that vanishes as $\lambda_{\min}\to\infty$. \Cref{fig:scale} and \cref{tab:scale} track the finite-scale approach for uncentered QKRR: at $r=2.2$ predictor energy is @@EN22RATIO@@$\times$ its limit while risk is already @@RISK22PCT@@\% of its limit (@@RISK22@@ vs.\ @@LIMMSE@@), with little sensitivity to $\lambda\in\{10^{-4},10^{-3},10^{-2}\}$ (normalised deviation @@SL22LO@@--@@SL22HI@@ at $\tilde\sigma=2.2$, dropping to @@SL10@@ at $\tilde\sigma=10$).
+
+@@T_ENERGY@@
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_scale.png}
+\caption{Approach to the asymptotic regime for uncentered static QKRR ($n=8$, $\lambda=10^{-3}$, @@NSEED@@ seeds, $6000$ Monte Carlo test points per seed and scale; bands $\pm1$ s.e.). (a) Mean energy divided by mean $\bm a^\top\Ginf\bm a$. (b) Risk versus $\tilde\sigma$ against \cref{thm:orth} (dashed) and $\Var g_0$ (dotted). (c) Normalised deviation $|\E\hat f^2-\bm a^\top\Ginf\bm a|/\bm a^\top\Ginf\bm a$ across $\lambda$ (Setting~1, 10 seeds). Vertical line: benchmark scale $\tilde\sigma=2.2$.}
+\label{fig:scale}
+\end{figure}
+
+@@T_SCALE@@
+
+\subsection{Controlled Gaussian scale-shift benchmark (Setting 1)}\label{sec:bench}
+\paragraph{Data and models.} Across @@NSEED@@ seeds ($n=8$), training ($N=@@NTR@@$) and ID ($N_{\rm id}=@@NID@@$) covariates are $x=u\sim\mathcal N(0,I_8)$ while OOD ($N_{\rm ood}=@@NOOD@@$) covariates are $x=\sigma_{\rm test}u$ with $\sigma_{\rm test}=@@SIGTEST@@>\sqrt2$. Setting~B labels are $y=g_0(u)+\epsilon$ with $\epsilon\sim\mathcal N(0,0.05^2)$ and $g_0\notin\RKHS$ (\cref{lem:rkhs}(1)). Plug-in scales $\hat\sigma_j$ use independent 21-draw calibration windows (empirical log-error mean $@@PLUGMEAN@@$, s.d.\ $@@PLUGSD@@$, matching theory $-0.025$ and $0.162$); oracle scales use the true $\sigma$. Alongside uncentered and intercepted QKRR, TT ($k=60,10,4$) and 1D bandwidth-CV QKRR ($c\in\{0.2,0.25,0.35,0.45,0.6,0.75,1,1.25\}$ at fixed $\lambda=10^{-3}$), we evaluate \emph{joint 2D cross-validation} (5-fold CV over $(c,\lambda)$ or $(\gamma,\lambda)$ with $\lambda\in\{10^{-5},10^{-4},10^{-3},10^{-2},10^{-1}\}$ and $\gamma\in\{0.03,0.06,0.125,0.25,0.5,1\}$) for adaptive QKRR, classical RBF, and a classical periodic Random Fourier Feature kernel $K_{\rm RFF}(x,x')=\frac1D\sum_{r=1}^D\cos(\omega_r^\top(x-x'))$ ($D=256$, $\omega_r\sim\mathcal N(0,2\gamma I_n)$), which also has a torus random-phase limit. We also include native @@NSEED@@-seed gradient-boosted trees (@@GBT_DESC@@). DSD and linear ridge (which is orthogonal to $g_0$ by parity) are reported in \cref{app:filters}.
+
+@@T_MAIN@@
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_benchmark.png}
+\caption{Selected test MSEs on Setting~1 (\cref{tab:main}, mean $\pm$ s.d.\ over @@NSEED@@ seeds). Static models degrade out of distribution; standardised models preserve ID accuracy.}
+\label{fig:benchmark}
+\end{figure}
+
+@@T_PAIRED@@
+
+\paragraph{Findings.}
+\begin{enumerate}
+\item \textbf{Intercepted vs.\ uncentered degradation.} Uncentered static QKRR degrades from ID @@id_st@@ to OOD @@ood_st@@ (factor @@S_RATIO@@), worse than the mean predictor (@@ood_mn@@). Adding an unpenalized intercept removes the $c_{\bm a}$-shrinkage penalty and lowers static OOD MSE by @@pda_static_int_vs_static_ood@@ to @@ood_sti@@, statistically indistinguishable from the mean predictor (paired difference @@pdm_static_int_vs_mean_ood@@, Holm $p@@pH_static_int_vs_mean_ood@@$) and approaching its intercepted asymptotic risk @@LIMMSE_INT@@ (\cref{tab:energy}). Conversely, for raw RBF and raw RFF, adding an unpenalized intercept \emph{worsens} OOD MSE (@@ood_rr@@ to @@ood_rri@@ for RBF; @@ood_fr@@ to @@ood_fri@@ for RFF) because the fitted intercept is negative (@@int_rri@@ and @@int_fri@@) to offset positive training-set kernel averages. Notably, on raw inputs all classical baselines degrade more severely than uncentered static QKRR at $r=2.2$ (OOD MSE @@ood_rr@@ for RBF, @@ood_fr@@ for RFF, and @@ood_gbr@@ for @@GBT_SHORT@@ vs.\ @@ood_st@@).
+\item \textbf{Post-hoc filters and bandwidth tuning do not fix the shift.} TT changes uncentered static OOD MSE by at most @@MAXTT_PCT@@\% (@@pdm_tt10_vs_static_ood@@ at $k=10$) while raising training MSE from @@train_st@@ to @@train_t4@@ ($k=4$) and leaving $\tau_{\rm rms}$ unchanged. Full filter sensitivity (including TSVD pseudo-inverse and DSD, which worsens OOD MSE by @@pdm_dsd_vs_static_ood@@) is in \cref{app:filters}. Bandwidth tuning via 1D or 2D CV lowers static ID MSE to @@id_s2di@@--@@id_scv@@ but \emph{raises} OOD MSE to @@ood_scv@@--@@ood_s2di@@; even an oracle static bandwidth reaches only @@ood_sor@@.
+\item \textbf{Standardisation restores ID accuracy under Setting~B.} Adaptive QKRR brings OOD MSE back to ID level (uncentered: @@ood_ad@@ vs.\ ID @@id_ad@@, OOD gain @@pdm_adaptive_vs_static_ood@@ in 40/40 seeds; intercepted: @@ood_adi@@ vs.\ static intercepted @@ood_sti@@, gain @@pdm_adaptive_int_vs_static_int_ood@@ in 40/40 seeds). Plug-in scales cost only @@pda_plugin_vs_oracle_sigma_ood@@ over oracle scales.
+\item \textbf{No quantum advantage under fair 2D tuning.} With joint 2D CV and intercept, standardised RBF (@@ood_r2di@@) slightly outperforms adaptive QKRR (@@ood_a2di@@) by @@RBF2D_REL@@\% (paired difference @@pdm_rbf2di_vs_adaptive2di_ood@@, interval @@pdci_rbf2di_vs_adaptive2di_ood@@, Holm $p@@pH_rbf2di_vs_adaptive2di_ood@@$); both outperform 2D-tuned standardised RFF (@@ood_f2di@@). Untuned standardised @@GBT_SHORT@@ achieves @@ood_gbs@@, beating 2D-tuned adaptive QKRR in all 40 seeds (paired difference @@pdm_xgbstd_vs_adaptive2di_ood@@).
+\end{enumerate}
+
+\paragraph{Setting~A control and hyperparameter robustness.} Replacing only the OOD labels by $y=g_0(x)+\epsilon$ (fixed in raw coordinates; $\Delta_{\rm target}=@@SA_DELTA@@$) eliminates any benefit of standardisation: OOD MSEs are @@SA_ZERO@@ (zero), @@SA_MEAN@@ (mean), @@SA_ST@@ (static QKRR), @@SA_RAW@@ (raw RBF), whereas oracle-standardised adaptive QKRR (@@SA_AD@@) and standardised RBF (@@SA_RS@@) are strictly worse, confirming \cref{prop:risk}(3). Repeating Setting~1 at $(\alpha,\beta)=(0.5,0.25)$ (\cref{tab:robust}) yields an even larger OOD shift (static ID @@rb_id_st@@ to OOD @@rb_ood_st@@; adaptive plug-in @@rb_ood_ad@@, paired difference @@RB_PAIR@@), and \cref{fig:lambda} shows standardisation helps across $\lambda\in[10^{-4},10^{-1}]$.
+
+@@T_ROBUST@@
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{fig_lambda.png}
+\caption{Test MSE versus $\lambda$ for static and adaptive (plug-in) QKRR on Setting~1 (mean $\pm$ s.d.\ over @@NSEED@@ seeds; solid: OOD, dashed: ID).}
+\label{fig:lambda}
+\end{figure}
+
+\subsection{Well-specified RKHS target (Setting 2)}\label{sec:setting2}
+Replacing the labels with $y=g_0^{\rm rkhs}(u)+\epsilon$ (seed $2000+s$, $\epsilon\sim\mathcal N(0,0.05^2)$) places the target inside $\RKHS$ with exact norm $\|g_0^{\rm rkhs}\|_{\RKHS}^2=896$ (\cref{lem:rkhs}(2)). At $\lambda=10^{-3}$, the in-sample $L^2(\mu_N)$ design bound of \cref{prop:risk}(2) is therefore non-vacuous---bias $\lambda\|g_0^{\rm rkhs}\|_{\RKHS}^2/4=0.224$ plus variance $\approx0.0020$ ($d_{\rm eff}\approx190.5$) against an actual empirical design error of $\approx0.015$---though it does not bound the out-of-sample $L^2(\mu_I)$ risk transferred by \cref{prop:risk}(1). Indeed, out-of-sample ID MSE is @@S2_ID@@ (still @@S2_LAMBEST@@ at $\lambda=10^{-9}$ on ten seeds vs.\ @@S2_L3@@ at $\lambda=10^{-3}$), because $N=@@NTR@@$ is far smaller than the ambient RKHS dimension ($\dim\RKHS=38{,}761$ at $n=8$, \cref{sec:rkhs}), causing high estimation variance rather than regularisation bias.
+
+\Cref{tab:set2,tab:set2p} confirm the same structural picture. Uncentered static QKRR degrades from ID @@S2_ID@@ to OOD @@S2_OOD@@ (factor @@S2_RATIO@@, approaching asymptotic risk @@S2_LIM@@); fitting an intercept drops OOD MSE by @@S2_INT_DROP@@ to @@S2_STI@@ (indistinguishable from the mean predictor @@S2_MEAN@@, Holm $p@@S2_INT_MEAN_P@@$, approaching intercepted asymptotic risk @@S2_LIM_INT@@). TT filters never improve OOD MSE here. Standardisation restores OOD accuracy (uncentered adaptive plug-in @@S2_AD_OOD@@; intercepted @@S2_ADI_OOD@@; 2D-CV intercepted @@S2_A2DI@@), though plug-in scale estimation incurs a larger penalty over oracle scales here ($+0.046$, $0/40$ wins) than in Setting~1 ($+0.003$). Under joint 2D CV with intercept, adaptive QKRR (@@S2_A2DI@@) leads standardised RBF (@@S2_R2DI@@, paired difference @@S2_R2DI_PD@@, Holm $p@@S2_R2DI_P@@$) and standardised RFF (@@S2_F2DI@@, Holm $p@@S2_F2DI_P@@$)---an expected alignment effect since $g_0^{\rm rkhs}\in\RKHS$---yet untuned standardised @@GBT_SHORT@@ still achieves the nominally lowest OOD MSE (@@S2_GBS@@, paired difference vs.\ 2D-CV adaptive QKRR @@S2_GBS_PD@@, Holm $p@@S2_GBS_P@@$).
+
+@@T_SET2@@
+
+@@T_SET2P@@

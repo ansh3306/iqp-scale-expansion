@@ -1,0 +1,133 @@
+%==============================================================================
+\section{Predictor energy, asymptotic risk and post-hoc filters}\label{sec:energy}
+\paragraph{Scope.} We consider a predictor $\hat f(x)=\hat b+\sum_{i=1}^N a_i K(x,x_i)$ trained once at the training scale and evaluated on $X\sim\mathcal N(0,\tilde\Sigma)$ as $\lambda_{\min}(\tilde\Sigma)\to\infty$, with training points $x_1,\dots,x_N$, dual weights $\bm a\in\R^N$ and intercept $\hat b\in\R$ held fixed. \emph{Post-hoc} operations modify only $(\bm a,\hat b)$ while keeping the circuit and kernel vector $\bm k(x)=(K(x,x_1),\dots,K(x,x_N))^\top$ unchanged; retraining, test-time kernel modifications and other feature maps are outside our scope.
+
+\subsection{Spectral filters act only on the dual weights}
+Let $\hat\mu_1\ge\dots\ge\hat\mu_N\ge0$ and $\bm v_1,\dots,\bm v_N$ be the eigenpairs of $\frac1N\mathbf K$, and set $\varphi_{\lambda,m}=(\hat\mu_m+\lambda)^{-1}$. A spectral filter chooses multipliers $\tilde\varphi_m\ge0$ and defines dual weights \cite{gerfo2008}
+\begin{equation}
+\bm a_{\tilde\varphi}=\frac1N\sum_{m=1}^N\tilde\varphi_m(\bm v_m^\top\bm y)\,\bm v_m,\qquad \hat f_{\tilde\varphi}(x)=\bm a_{\tilde\varphi}^\top\bm k(x).
+\end{equation}
+The \emph{contractive} class $\mathcal G_\lambda$ comprises all filters with $\tilde\varphi_m\in[0,\varphi_{\lambda,m}]$, including Tikhonov QKRR ($\tilde\varphi_m=\varphi_{\lambda,m}$) and Truncated Tikhonov (TT, cutoff $k$: $\tilde\varphi_m=\varphi_{\lambda,m}\mathbb 1(m\le k)$). Conventional truncated-SVD pseudo-inversion ($\tilde\varphi_m=\hat\mu_m^{-1}\mathbb 1(\hat\mu_m>\tau)$ \cite{hansen1998}) is not contractive and is covered by \cref{prop:filters}(3). A gap-weighted contractive heuristic (differential spectral damping, DSD) and its sensitivity analysis are deferred to \cref{app:filters}. (Eigenvectors with $\hat\mu_m=0$ satisfy $\bm k(x)^\top\bm v_m=0$ for all $x$ and do not affect predictions.)
+
+\begin{proposition}[Algebra of the filter class]\label{prop:filters}
+\begin{enumerate}
+\item \textbf{Test-vector invariance and norm contraction.} For every $\tilde\varphi\in\mathcal G_\lambda$, $\hat f_{\tilde\varphi}(x)=\bm a_{\tilde\varphi}^\top\bm k(x)$ uses the same kernel vector $\bm k(x)$ as Tikhonov QKRR, and
+\[
+N\|\bm a_{\tilde\varphi}\|_2^2\le N\|\bm a_{\varphi_\lambda}\|_2^2\le\frac{\|\bm y\|_{\mu_N}^2}{\lambda^2},\qquad \|\hat f_{\tilde\varphi}\|_{\RKHS}\le\|\hat f_{\varphi_\lambda}\|_{\RKHS}\le\frac{\|\bm y\|_{\mu_N}}{2\sqrt\lambda}.
+\]
+\item \textbf{Training penalty of TT.} For the cutoff-$k$ truncated Tikhonov predictor,
+\[
+\frac1N\|\bm y-\mathbf K\bm a^{\rm TT}_k\|_2^2-\frac1N\|\bm y-\mathbf K\bm a_{\varphi_\lambda}\|_2^2=\frac1N\sum_{m>k}\Big[1-\Big(\frac{\lambda}{\hat\mu_m+\lambda}\Big)^2\Big](\bm v_m^\top\bm y)^2\ge0.
+\]
+\item \textbf{Bounded-gain filters.} If $0\le\tilde\varphi_m\le C_{\rm gain}$ for all $m$ (e.g.\ $C_{\rm gain}=1/\tau$ for TSVD), then $N\|\bm a_{\tilde\varphi}\|_2^2\le C_{\rm gain}^2\|\bm y\|_{\mu_N}^2$; if moreover $\tilde\varphi_m\hat\mu_m\le1$, then $\|\hat f_{\tilde\varphi}\|_{\RKHS}^2\le C_{\rm gain}\|\bm y\|_{\mu_N}^2$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Parseval gives $N\|\bm a_{\tilde\varphi}\|_2^2=\frac1N\sum_m\tilde\varphi_m^2(\bm v_m^\top\bm y)^2\le\lambda^{-2}\|\bm y\|_{\mu_N}^2$, and $\|\hat f_{\tilde\varphi}\|_{\RKHS}^2=\frac1N\sum_m\hat\mu_m\tilde\varphi_m^2(\bm v_m^\top\bm y)^2$ with $\sup_{t\ge0}t/(t+\lambda)^2=1/(4\lambda)$. (2) Residual components along $\bm v_m$ coincide for $m\le k$ and equal $\lambda(\bm v_m^\top\bm y)/(\hat\mu_m+\lambda)$ vs.\ $\bm v_m^\top\bm y$ for $m>k$. (3) Follows identically from Parseval and $\hat\mu_m\tilde\varphi_m^2\le\tilde\varphi_m\le C_{\rm gain}$.
+\end{proof}
+
+\subsection{Exact limit of the predictor energy}\label{sec:energy_lim}
+For $x_1,\dots,x_N$ define the $N\times N$ matrix
+\begin{equation}
+\Ginf(x_i,x_j)=16^{-n}\sum_{(z,w,p,q)\in\Qset(\beta)}e^{i[\Delta_{z,w}(x_i)-\Delta_{z,w}(x_j)]}=16^{-n}\sum_{z,w}m(z,w)\,e^{i\Delta_{z,w}(x_i)}\,\overline{e^{i\Delta_{z,w}(x_j)}},
+\label{eq:Ginf}
+\end{equation}
+where $m(z,w)=\#\{(p,q):(z,w,p,q)\in\Qset(\beta)\}\ge1$.
+
+\begin{theorem}[Exact asymptotic predictor energy]\label{thm:energy}
+Fix $n\ge1$, $\beta\ge0$, $\alpha>0$, training points $x_1,\dots,x_N$ and weights $\bm a\in\R^N$, all independent of $\tilde\Sigma$. With $X\sim\mathcal N(0,\tilde\Sigma)$ and $f_{\bm a}=\sum_{i=1}^N a_i K(\cdot,x_i)$,
+\[
+\lim_{\lambda_{\min}(\tilde\Sigma)\to\infty}\E\big[f_{\bm a}(X)^2\big]=\bm a^\top\Ginf\bm a.
+\]
+The matrix $\Ginf$ is real, symmetric and positive semidefinite with diagonal entries $|\Qset(\beta)|/16^n$, and
+\[
+\bm a^\top\Ginf\bm a\le\lambda_{\max}(\Ginf)\|\bm a\|_2^2\le N\|\bm a\|_2^2\,\frac{|\Qset(\beta)|}{16^n}.
+\]
+\end{theorem}
+\begin{proof}
+Expand $K(X,x_i)K(X,x_j)$ as in \cref{thm:moments}(c). Non-stationary quadruples vanish as $\lambda_{\min}\to\infty$ (\cref{lem:gauss}); on $\Qset(\beta)$, $\Delta_{p,q}\equiv-\Delta_{z,w}$, yielding $\Ginf(x_i,x_j)$. Realness follows from $(z,w,p,q)\mapsto(w,z,q,p)$, positive semidefiniteness as a limit of $L^2$-Gram matrices, and $\lambda_{\max}(\Ginf)\le\Tr(\Ginf)=N|\Qset(\beta)|/16^n$.
+\end{proof}
+
+\begin{proposition}[Exact finite-scale energy]\label{prop:finite}
+For every $\tilde\Sigma\succ0$, $\E[f_{\bm a}(X)^2]=\bm a^\top G_{\tilde\Sigma}\bm a$, where $G_{\tilde\Sigma}$ is real, symmetric and positive semidefinite with
+\[
+(G_{\tilde\Sigma})_{ij}=16^{-n}\sum_{z,w,p,q}e^{i[\Delta_{z,w}(x_i)+\Delta_{p,q}(x_j)]}\det(I+2i\beta\tilde W)^{-1/2}\exp\!\Big(-\tfrac12\tilde v^\top(I+2i\beta\tilde W)^{-1}\tilde v\Big),
+\]
+$\tilde v=\tilde\Sigma^{1/2}\alpha(z-w+p-q)$ and $\tilde W=\tilde\Sigma^{1/2}(A_{z,w}+A_{p,q})\tilde\Sigma^{1/2}$. For $\beta>0$, $n\ge2$, $\max_{ij}|(G_{\tilde\Sigma})_{ij}-\Ginf(x_i,x_j)|\le\varepsilon(\lambda_{\min}):=(1-\frac{|\Qset(\beta)|}{16^n})\max\{e^{-2\alpha^2\lambda_{\min}},(1+4\beta^2\lambda_{\min}^2)^{-1/2}\}$, hence $|\E f_{\bm a}(X)^2-\bm a^\top\Ginf\bm a|\le\varepsilon(\lambda_{\min})\|\bm a\|_1^2$.
+\end{proposition}
+\begin{proof}
+Immediate from \cref{lem:gauss} and the term-by-term bound of \cref{thm:moments}(c).
+\end{proof}
+
+\begin{proposition}[Structure of $\Ginf$ and RKHS-norm bound]\label{prop:loewner}
+Let $\beta>0$, $n\ge2$, $D(z,w)=\{j:z_j\ne w_j\}$, and $N[D]$ its closed neighbourhood on the path.
+\begin{enumerate}
+\item $m(z,w)=2^{\,n-|N[D(z,w)]|}$; in particular $m(z,z)=2^n$ and $m(z,w)\le2^{n-2}$ for $z\ne w$.
+\item $\Ginf=4^{-n}\mathbf 1\mathbf 1^\top+\Gperp$, where $\Gperp(x_i,x_j)=16^{-n}\sum_{z\ne w}m(z,w)e^{i[\Delta_{z,w}(x_i)-\Delta_{z,w}(x_j)]}\succeq0$ satisfies
+\[
+\Gperp\preceq2^{-(n+2)}\big(\mathbf K-2^{-n}\mathbf 1\mathbf 1^\top\big),\qquad\mathbf K-2^{-n}\mathbf 1\mathbf 1^\top\succeq0.
+\]
+\item For every $\bm a\in\R^N$, setting $c_{\bm a}=2^{-n}\mathbf 1^\top\bm a$,
+\[
+\bm a^\top\Ginf\bm a=c_{\bm a}^2+\bm a^\top\Gperp\bm a\le2^{-n}\|f_{\bm a}\|_{\RKHS}^2,\qquad |c_{\bm a}|\le2^{-n/2}\|f_{\bm a}\|_{\RKHS}.
+\]
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Fixing $(z,w)$ and imposing $z-w+p-q=0$ forces $(p_j,q_j)=(-z_j,z_j)$ on $D$ and $p_j=q_j=:\varepsilon_j$ outside $D$. A bond $\{j,j+1\}$ with $j\in D$ and $j+1\notin D$ gives $2z_j(z_{j+1}-\varepsilon_{j+1})=0$, forcing $\varepsilon_{j+1}=z_{j+1}$ on $N[D]\setminus D$, while all other bonds vanish automatically; thus $m(z,w)=2^{n-|N[D]|}$, and $|N[D]|\ge2$ whenever $D\ne\emptyset$ and $n\ge2$.
+(2) The $z=w$ terms yield $16^{-n}\,2^n\sum_z\mathbf 1\mathbf 1^\top=4^{-n}\mathbf 1\mathbf 1^\top$. For real $\bm a$, $\bm a^\top\Gperp\bm a=16^{-n}\sum_{z\ne w}m(z,w)\big|\sum_i a_i e^{i\Delta_{z,w}(x_i)}\big|^2\le 2^{-(n+2)}\bm a^\top(\mathbf K-2^{-n}\mathbf 1\mathbf 1^\top)\bm a$ using $m(z,w)\le2^{n-2}$ and $\bm a^\top\mathbf K\bm a=4^{-n}\sum_{z,w}|\sum_i a_i e^{i\Delta_{z,w}(x_i)}|^2$.
+(3) Let $\rho^2:=\bm a^\top\mathbf K\bm a=\|f_{\bm a}\|_{\RKHS}^2\ge\eta:=2^{-n}(\mathbf 1^\top\bm a)^2$. Then $c_{\bm a}^2=2^{-n}\eta\le2^{-n}\rho^2$ and $\bm a^\top\Ginf\bm a\le2^{-n}\eta+2^{-(n+2)}(\rho^2-\eta)=2^{-n}(\rho^2/4+3\eta/4)\le2^{-n}\rho^2$.
+\end{proof}
+(For $\beta=0$, $m(z,w)=2^{n-|D|}\le2^{n-1}$ gives $\Gperp\preceq2^{-(n+1)}(\mathbf K-2^{-n}\mathbf 1\mathbf 1^\top)$ and the same bound $\bm a^\top\Ginf\bm a\le2^{-n}\|f_{\bm a}\|_{\RKHS}^2$.)
+
+\subsection{Asymptotic risk with and without an intercept}
+We work in Setting~B (\cref{sec:setup}): for $X=\tilde\Sigma^{1/2}Z$ with $Z\sim\gamma_n=\mathcal N(0,I_n)$, the regression function is $f_0(X)=g_0(Z)$ with fixed $g_0\in L^2(\gamma_n)$.
+
+\begin{lemma}[Oscillatory integrals against Gaussian-integrable functions]\label{lem:rl}
+Let $g\in L^1(\gamma_n)$, $\xi\in\R^n$ and $A\in\R^{n\times n}$ be symmetric with zero diagonal, $(\xi,A)\ne(0,0)$. For every $\beta>0$, $\E\big[g(Z)\,e^{-i(\tilde\Sigma^{1/2}\xi)^\top Z-i\beta Z^\top\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}Z}\big]\to0$ as $\lambda_{\min}(\tilde\Sigma)\to\infty$.
+\end{lemma}
+\begin{proof}
+Since the exponential has unit modulus, the set of $g\in L^1(\gamma_n)$ satisfying the limit is closed in $L^1(\gamma_n)$. Because polynomials are dense in $L^2(\gamma_n)$, $L^2(\gamma_n)$ is dense in $L^1(\gamma_n)$, and $\|\cdot\|_{L^1(\gamma_n)}\le\|\cdot\|_{L^2(\gamma_n)}$, polynomials are dense in $L^1(\gamma_n)$; it suffices to verify monomials $Z^\kappa$. Set $W=\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}$, $v=\tilde\Sigma^{1/2}\xi$, $Q_W=(I+2i\beta W)^{-1}$, $D=\det(I+2i\beta W)^{-1/2}$, and $\chi(v)=\E e^{-i(v^\top Z+\beta Z^\top W Z)}=D\exp(-\frac12 v^\top Q_W v)$ (\cref{lem:gauss}). Since $Z^\kappa\in L^1(\gamma_n)$, dominated convergence allows differentiating under the expectation: $\E[Z^\kappa e^{-i(v^\top Z+\beta Z^\top W Z)}]=(i\partial_v)^\kappa\chi(v)$, which equals $\chi(v)$ times a polynomial of degree $|\kappa|$ in the entries of $Q_W v$ and $Q_W$. As $\|Q_W\|_2\le1$ (so $|(Q_W)_{jk}|\le1$) and $\|Q_W v\|_2^2=v^\top(I+4\beta^2 W^2)^{-1}v=\operatorname{Re}(v^\top Q_W v)$, we obtain $|\E[Z^\kappa e^{-i(\cdots)}]|\le C_\kappa(1+\|Q_W v\|_2)^{|\kappa|}e^{-\|Q_W v\|_2^2/2}|D|\le C'_\kappa|D|$. If $A\ne0$, then $|D|=\det(I+4\beta^2 W^2)^{-1/4}\to0$ as in \cref{thm:law}; if $A=0$, then $\xi\ne0$, $Q_W=I$, $|D|=1$ and $\|Q_W v\|_2\ge\lambda_{\min}^{1/2}\|\xi\|_2\to\infty$, so $(1+t)^{|\kappa|}e^{-t^2/2}\to0$.
+\end{proof}
+
+\begin{theorem}[Asymptotic risk and orthogonality, with optional intercept]\label{thm:orth}
+Let $g_0\in L^2(\gamma_n)$, $x_1,\dots,x_N\in\R^n$, $\bm a\in\R^N$ and $\hat b\in\R$ be fixed, $f(x)=\hat b+\sum_{i=1}^N a_i K(x,x_i)$, $c_{\bm a}=2^{-n}\mathbf 1^\top\bm a$, $\beta>0$, and $n\ge2$. Then as $\lambda_{\min}(\tilde\Sigma)\to\infty$,
+\[
+\lim_{\lambda_{\min}(\tilde\Sigma)\to\infty}\E\big(f(X)-f_0(X)\big)^2=\Var g_0+\big(\E g_0-\hat b-c_{\bm a}\big)^2+\bm a^\top\Gperp\bm a.
+\]
+In particular, for exact intercepted QKRR \eqref{eq:krr_int}, $\mathbf 1^\top\bm a=0$ gives $c_{\bm a}=0$ and asymptotic risk $\Var g_0+(\E g_0-\hat b)^2+\bm a^\top\Gperp\bm a$.
+\end{theorem}
+\begin{proof}
+Write $f(X)=\hat b+f_{\bm a}(X)$. By \cref{thm:moments}(b) and \cref{thm:energy,prop:loewner}(2), $\E f_{\bm a}(X)\to c_{\bm a}$ and $\E f_{\bm a}(X)^2\to c_{\bm a}^2+\bm a^\top\Gperp\bm a$. For the cross term, $\E[f_{\bm a}(X)g_0(Z)]=\sum_i a_i 4^{-n}\sum_{z,w}e^{i\Delta_{z,w}(x_i)}\E[g_0(Z)e^{-i\Delta_{z,w}(\tilde\Sigma^{1/2}Z)}]$. The $z=w$ terms sum to $c_{\bm a}\E g_0$, while every $z\ne w$ term vanishes by \cref{lem:rl}. Expanding $\E[(\hat b+f_{\bm a}(X)-g_0(Z))^2]$ yields $\Var g_0+(\E g_0-\hat b-c_{\bm a})^2+\bm a^\top\Gperp\bm a$.
+\end{proof}
+
+\begin{corollary}[Consequences for post-hoc filters]\label{cor:filters}
+Let $x_1,\dots,x_N$ and $\bm y$ be fixed, $\beta>0$, and $n\ge2$.
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{No reweighting beats the optimal constant.} For every $\bm a\in\R^N$ and $\hat b\in\R$, the limit risk of \cref{thm:orth} is at least $\Var g_0$, with equality iff $\hat b+c_{\bm a}=\E g_0$ and $\bm a^\top\Gperp\bm a=0$. In particular, no post-hoc spectral filter on the training Gram matrix (contractive or bounded-gain) can asymptotically beat $\Var g_0$.
+\item \textbf{Energy bounds.} For every $\tilde\varphi\in\mathcal G_\lambda$,
+\[
+\lim_{\lambda_{\min}(\tilde\Sigma)\to\infty}\E\hat f_{\tilde\varphi}(X)^2\le\min\Big\{\frac{\|\bm y\|_{\mu_N}^2}{\lambda^2}\frac{|\Qset(\beta)|}{16^n},\ \frac{\|\bm y\|_{\mu_N}^2}{4\lambda\,2^n}\Big\};
+\]
+for bounded-gain filters satisfying \cref{prop:filters}(3) with $\tilde\varphi_m\hat\mu_m\le1$, replace $\lambda^{-2}$ by $C_{\rm gain}^2$ and $1/(4\lambda)$ by $C_{\rm gain}$ (without $\tilde\varphi_m\hat\mu_m\le1$, the $C_{\rm gain}^2$ bound still holds).
+\item \textbf{Iterated limit ($n\to\infty$ after $\lambda_{\min}\to\infty$).} Fix $\lambda>0$ and suppose $\|\bm y\|_{\mu_N}^2\le Y$ uniformly in $n$. For any uncentered filter $\tilde\varphi\in\mathcal G_\lambda$ (or bounded-gain filter satisfying $0\le\tilde\varphi_m\le C_{\rm gain}$ and $\tilde\varphi_m\hat\mu_m\le1$ with $C_{\rm gain}$ uniform in $n$),
+\[
+\lim_{n\to\infty}\lim_{\lambda_{\min}(\tilde\Sigma)\to\infty}\E\hat f_{\tilde\varphi}(X)^2=0,
+\]
+and if $\sup_n\E g_0^2<\infty$, then $\big|\lim_{\lambda_{\min}\to\infty}\E(\hat f_{\tilde\varphi}(X)-f_0(X))^2-\E g_0^2\big|\to0$ as $n\to\infty$. For intercepted QKRR \eqref{eq:krr_int},
+\[
+\Big|\lim_{\lambda_{\min}(\tilde\Sigma)\to\infty}\E\big(\hat b+f_{\bm a}(X)-f_0(X)\big)^2-\big[\Var g_0+(\E g_0-\hat b)^2\big]\Big|=\bm a^\top\Gperp\bm a\le\frac{Y}{2^{n+2}\lambda}\xrightarrow{n\to\infty}0.
+\]
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) Immediate from $(\E g_0-\hat b-c_{\bm a})^2\ge0$ and $\bm a^\top\Gperp\bm a\ge0$. (b) Combines \cref{thm:energy,prop:filters,prop:loewner}(3). (c) By (b), $E_n:=\lim_{\lambda_{\min}\to\infty}\E\hat f_{\tilde\varphi}^2\le 2^{-n}Y/(4\lambda)\to0$ (resp.\ $2^{-n}C_{\rm gain}Y\to0$). Since $|c_{\bm a}|^2\le E_n$ and $\bm a^\top\Gperp\bm a\le E_n$, \cref{thm:orth} gives $|\lim\E(\hat f_{\tilde\varphi}-f_0)^2-\E g_0^2|=|E_n-2c_{\bm a}\E g_0|\le E_n+2\sqrt{E_n}\,|\E g_0|\to0$. For intercepted QKRR \eqref{eq:krr_int}, comparing $(\hat b,f_{\bm a})$ with $(\bar y,0)$ yields $\lambda\|f_{\bm a}\|_{\RKHS}^2\le\frac1N\|\bm y-\bar y\mathbf 1\|_2^2\le Y$, and $\mathbf 1^\top\bm a=0$ with \cref{prop:loewner}(2) gives $\bm a^\top\Gperp\bm a\le2^{-(n+2)}\|f_{\bm a}\|_{\RKHS}^2\le Y/(2^{n+2}\lambda)\to0$.
+\end{proof}
+
+\begin{remark}[Intercept shrinkage vs.\ random-phase noise]\label{rem:filters}
+\Cref{thm:orth} separates two distinct causes of OOD degradation for static QKRR: (i) \emph{mean-shrinkage bias} $(\E g_0-\hat b-c_{\bm a})^2$, which dominates uncentered QKRR whenever $\E g_0\ne0$ because $\|1\|_{\RKHS}^2=2^n$ shrinks $c_{\bm a}$ towards $0$, and (ii) \emph{orthogonal random-phase variance} $\bm a^\top\Gperp\bm a$. Fitting an unpenalized intercept \eqref{eq:krr_int} removes $c_{\bm a}$-shrinkage, yet does not eliminate $(\E g_0-\hat b)^2$ completely: on the training set, $f_{\bm a}$ absorbs part of the mean through in-distribution kernel correlations, so $\hat b\ne\E g_0$ even at moderate $n$ (\cref{sec:energy_exp}).
+\end{remark}
+
+\begin{remark}[Classical periodic RFF analogue]\label{rem:rff}
+A torus random-phase limit is not unique to quantum kernels. For the classical periodic Random Fourier Feature kernel $K_{\rm RFF}(x,x')=\frac1D\sum_{r=1}^D\cos(\omega_r^\top(x-x'))$ with $\gamma>0$ and i.i.d.\ $\omega_r\sim\mathcal N(0,2\gamma I_n)$ (almost surely $\mathbb Q$-linearly independent), the Weyl--L\'evy criterion on $\Tor^D$ gives $K_{\rm RFF}(X,x_i)\Rightarrow\frac1D\sum_{r=1}^D\cos(\Psi_r-\omega_r^\top x_i)$ ($\Psi\sim\operatorname{Unif}(\Tor^D)$) as $\lambda_{\min}(\tilde\Sigma)\to\infty$, with mean $0$, second moment $1/(2D)$, exact limiting energy matrix $G_\infty^{\rm RFF}=\frac1{2D}\mathbf K_{\rm RFF}$, and exact asymptotic predictor energy $\bm a^\top G_\infty^{\rm RFF}\bm a=\frac1{2D}\|f_{\bm a}\|_{\mathcal H_{K_{\rm RFF}}}^2$. What is specific to the quadratic IQP kernel is the nonzero limiting mean $2^{-n}$, the $n$-independent polynomial decay bound for quadratic-phase character expectations (\cref{lem:sv}), and the graph-dependent Widom--Rowlinson phase-collision weights $m(z,w)=2^{n-|N[D(z,w)]|}$, which for $n\ge3$ vary with $(z,w)$ so that the limiting covariance kernel underlying $\Gperp$ is not proportional to $K-2^{-n}$ (at $n=2$, $|N[D]|=2$ for all $z\ne w$, giving exact proportionality $\Gperp=2^{-(n+2)}(\mathbf K-2^{-n}\mathbf 1\mathbf 1^\top)$).
+\end{remark}

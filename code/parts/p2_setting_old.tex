@@ -1,0 +1,41 @@
+%==============================================================================
+\section{Setting and notation}\label{sec:setup}
+\paragraph{Notation conventions.} Throughout the paper, $z,w,p,q\in\{\pm1\}^n$ denote computational-basis spin strings, $x,x'\in\R^n$ raw covariates, $u=S^{-1}x\in\R^n$ standardised covariates, and $\Phi$ the feature-map label in $U_\Phi$.
+
+\subsection{Scale shift}
+Let $\mathcal X=\R^n$ and $\mathcal Y=\R$. In the diagonal scale-shift model, training covariates follow $x\sim\mu=\mathcal N(0,S^2)$ with $S=\diag(\sigma_1,\dots,\sigma_n)$, $\sigma_j>0$, and deployment covariates follow $X\sim\tilde\mu=\mathcal N(0,\tilde S^2)$ with $\tilde S=\diag(\tilde\sigma_1,\dots,\tilde\sigma_n)$, $r_j=\tilde\sigma_j/\sigma_j>1$, $\tilde\sigma_{\min}=\min_j\tilde\sigma_j$. The likelihood ratio is
+\begin{equation}
+w(x)=\frac{d\tilde\mu}{d\mu}(x)=\Big(\prod_{j=1}^n r_j^{-1}\Big)\exp\Big[\sum_{j=1}^n\frac{x_j^2}{2\sigma_j^2}\Big(1-\frac1{r_j^2}\Big)\Big],
+\end{equation}
+which is unbounded whenever some $r_j>1$, with $\E_\mu w^2=\prod_j(r_j\sqrt{2-r_j^2})^{-1}$ if $\max_j r_j<\sqrt2$ and $+\infty$ otherwise. Our asymptotic theorems in \cref{sec:moments,sec:energy} hold more generally for arbitrary non-diagonal Gaussian test covariances $X\sim\mathcal N(0,\tilde\Sigma)$ with $\tilde\Sigma\succ0$ and minimum eigenvalue $\lambda_{\min}:=\lambda_{\min}(\tilde\Sigma)\to\infty$ (recovering $\lambda_{\min}=\tilde\sigma_{\min}^2$ when $\tilde\Sigma=\tilde S^2$). We distinguish two conditional response models:
+\begin{itemize}
+\item \textbf{Setting A (standard covariate shift).} $P_{\rm train}(dy\mid x)=P_{\rm test}(dy\mid x)$ in raw coordinates; the regression function $f_0$ does not depend on the covariate scale.
+\item \textbf{Setting B (scale-equivariant regression).} Under covariance $\Sigma=\Sigma^{1/2}\Sigma^{1/2}$ (or diagonal $S^2$), the response depends on $x$ only through the whitened covariate $u=\Sigma^{-1/2}x$ (resp.\ $u=S^{-1}x$), so $f_{0,\Sigma}(x)=g_0(\Sigma^{-1/2}x)$ for a fixed $g_0\in L^2(\gamma_n)$, where $\gamma_n=\mathcal N(0,I_n)$.
+\end{itemize}
+\Cref{sec:moments} and \cref{sec:energy_lim} concern only the marginal law of $X$ and hold in both settings.
+
+\subsection{Quantum kernel ridge regression}
+For a real kernel $K(x,x')\in[0,1]$ with $K(x,x)=1$, let $\RKHS$ be its RKHS \cite{aronszajn1950}. Given $\{(x_i,y_i)\}_{i=1}^N$ and regularisation $\lambda>0$, the standard (uncentered) QKRR estimator is
+\begin{equation}
+\hat f=\arg\min_{f\in\RKHS}\ \frac1N\sum_{i=1}^N(y_i-f(x_i))^2+\lambda\|f\|_{\RKHS}^2=\sum_{i=1}^N a_i K(\cdot,x_i),\qquad \bm a=(\mathbf K+N\lambda I_N)^{-1}\bm y,
+\label{eq:krr}
+\end{equation}
+with Gram matrix $\mathbf K_{ij}=K(x_i,x_j)$. Because constant functions carry RKHS norm $\|1\|_{\RKHS}=2^{n/2}$ for our kernel (\cref{sec:rkhs}), \eqref{eq:krr} heavily shrinks nonzero target means at large $n$. We therefore also study \emph{intercepted} QKRR,
+\begin{equation}
+(\hat b,\hat f_{\bm a})=\arg\min_{b\in\R,\,f\in\RKHS}\ \frac1N\sum_{i=1}^N(y_i-b-f(x_i))^2+\lambda\|f\|_{\RKHS}^2,
+\label{eq:krr_int}
+\end{equation}
+whose first-order optimality conditions are $(\mathbf K+N\lambda I_N)\bm a+\hat b\mathbf 1=\bm y$ and $\mathbf 1^\top\bm a=0$, yielding $\hat f(x)=\hat b+\sum_{i=1}^N a_i K(x,x_i)$ with $\hat b=(\mathbf 1^\top(\mathbf K+N\lambda I_N)^{-1}\bm y)/(\mathbf 1^\top(\mathbf K+N\lambda I_N)^{-1}\mathbf 1)$. Throughout, $\|\bm y\|_{\mu_N}^2=\frac1N\sum_{i=1}^N y_i^2$.
+
+\subsection{Nearest-neighbour quadratic IQP kernel}
+For $\alpha>0$, $\beta\ge0$, define the diagonal $n$-qubit IQP feature state
+\begin{equation}
+|\psi(x)\rangle=2^{-n/2}\sum_{z\in\{\pm1\}^n}e^{-i\theta_z(x)}|z\rangle,\qquad \theta_z(x)=\alpha\sum_{j=1}^n x_j z_j+\beta\sum_{j=1}^{n-1}x_j x_{j+1}z_j z_{j+1}.
+\end{equation}
+For $z,w\in\{\pm1\}^n$, set $\xi_{z,w}=\alpha(z-w)\in\R^n$ and let $A_{z,w}$ be the symmetric tridiagonal matrix with zero diagonal and $(A_{z,w})_{j,j+1}=(A_{z,w})_{j+1,j}=\tfrac12(z_j z_{j+1}-w_j w_{j+1})\in\{0,\pm1\}$, so that
+\begin{equation}
+\Delta_{z,w}(x):=\theta_z(x)-\theta_w(x)=\xi_{z,w}^\top x+\beta\,x^\top A_{z,w}x,\qquad
+K(x,x')=4^{-n}\sum_{z,w}e^{-i[\Delta_{z,w}(x)-\Delta_{z,w}(x')]}.
+\label{eq:Kexpansion}
+\end{equation}
+The diagonal terms $z=w$ contribute $2^{-n}$. For $\beta=0$, $K$ reduces to the product kernel $K_{\rm sep}(x,x')=\prod_{j=1}^n\cos^2(\alpha(x_j-x'_j))$.

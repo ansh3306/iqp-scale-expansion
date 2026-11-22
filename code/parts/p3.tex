@@ -1,0 +1,139 @@
+%==============================================================================
+\section{Exact scale-expansion limits of the kernel}\label{sec:moments}
+
+\begin{lemma}[Gaussian quadratic-phase integral]\label{lem:gauss}
+Let $Z\sim\mathcal N(0,I_n)$, $v\in\R^n$, $W\in\R^{n\times n}$ symmetric and $\beta\in\R$. Then
+\[
+\E\,e^{-i(v^\top Z+\beta Z^\top W Z)}=\det(I_n+2i\beta W)^{-1/2}\exp\!\Big(-\tfrac12 v^\top(I_n+2i\beta W)^{-1}v\Big),
+\]
+where $\det(\cdot)^{-1/2}=\prod_k(1+2i\beta\omega_k)^{-1/2}$ uses principal roots over the eigenvalues $\omega_k$ of $W$. In particular,
+\begin{equation}
+\Big|\E\,e^{-i(v^\top Z+\beta Z^\top W Z)}\Big|=\det(I_n+4\beta^2 W^2)^{-1/4}\exp\!\Big(-\tfrac12 v^\top(I_n+4\beta^2 W^2)^{-1}v\Big).
+\label{eq:gauss_modulus}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $W=Q\,\diag(\omega)\,Q^\top$ and replace $Z,v$ by $Q^\top Z,Q^\top v$; the integral factorises over coordinates. With $\zeta=1+2i\beta\omega$ ($\operatorname{Re}\zeta=1>0$), completing the square gives $-\tfrac12\zeta t^2-i v_k t=-\tfrac12\zeta(t+i v_k/\zeta)^2-\tfrac12 v_k^2/\zeta$, and the Gaussian integral with complex variance parameter $\zeta$ equals $\zeta^{-1/2}$ (principal branch, by analytic continuation from $\zeta>0$). Since $\operatorname{Re}(1/\zeta)=1/(1+4\beta^2\omega^2)$, taking moduli yields \eqref{eq:gauss_modulus}.
+\end{proof}
+
+\paragraph{General Gaussian covariance conventions.} Throughout \cref{sec:moments,sec:energy}, let $X\sim\mathcal N(0,\tilde\Sigma)$ with arbitrary symmetric positive-definite covariance $\tilde\Sigma\succ0$ and minimum eigenvalue $\lambda_{\min}:=\lambda_{\min}(\tilde\Sigma)>0$. Writing $X=\tilde\Sigma^{1/2}Z$ with $Z\sim\mathcal N(0,I_n)$, any quadratic phase $\xi^\top X+\beta X^\top A X$ equals $(\tilde\Sigma^{1/2}\xi)^\top Z+\beta Z^\top(\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2})Z$, so \cref{lem:gauss} applies with $v=\tilde\Sigma^{1/2}\xi$ and $W=\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}$. Because $A=\tilde\Sigma^{-1/2}W\tilde\Sigma^{-1/2}$ and $s_k(XYU)\le\|X\|_2\,s_k(Y)\,\|U\|_2$ for decreasing singular values $s_k$, we have $s_k(\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2})\ge\lambda_{\min}s_k(A)$ for every $k$, $\rank(W)=\rank(A)$, and $\|v\|_2^2=\xi^\top\tilde\Sigma\xi\ge\lambda_{\min}\|\xi\|_2^2$. In the diagonal case $\tilde\Sigma=\tilde S^2=\diag(\tilde\sigma_1^2,\dots,\tilde\sigma_n^2)$, $\lambda_{\min}=\tilde\sigma_{\min}^2$.
+
+\begin{lemma}[Rank and integer-determinant bound]\label{lem:sv}
+Let $A\in\R^{n\times n}$ be a nonzero symmetric matrix with zero diagonal ($n\ge2$), $\tilde\Sigma\succ0$ with $\lambda_{\min}=\lambda_{\min}(\tilde\Sigma)$, and $W=\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}$. Then:
+\begin{enumerate}
+\item $r:=\rank(A)\ge2$.
+\item If in addition $A\in\Z^{n\times n}$, then for every $\beta>0$,
+\[
+\det(I_n+4\beta^2 W^2)^{-1/4}\ \le\ \big(1+4\beta^2\lambda_{\min}^2\big)^{-r/4}\ \le\ \big(1+4\beta^2\lambda_{\min}^2\big)^{-1/2}.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) A nonzero symmetric matrix with $\Tr(A)=0$ has eigenvalues of both signs, so $r\ge2$.
+(2) Let $\mu_1,\dots,\mu_r$ be the nonzero eigenvalues of $A$ (so $s_j(A)=|\mu_j|$). Since $A\in\Z^{n\times n}$, its characteristic polynomial $\det(tI_n-A)=t^{n-r}\prod_{j=1}^r(t-\mu_j)$ lies in $\Z[t]$, so the coefficient $(-1)^r\prod_{j=1}^r\mu_j$ is a nonzero integer; hence $\prod_{j=1}^r s_j(A)^2\ge1$. Using $s_j(W)\ge\lambda_{\min}s_j(A)$ for $1\le j\le r$ and applying Jensen's inequality to the strictly increasing convex function $h(t)=\ln(1+4\beta^2\lambda_{\min}^2 e^t)$ at $t_j=\ln(s_j(A)^2)$ yields
+\[
+\ln\det(I_n+4\beta^2 W^2)\ge\sum_{j=1}^r h(t_j)\ge r\,h\!\Big(\frac1r\sum_{j=1}^r t_j\Big)\ge r\ln\big(1+4\beta^2\lambda_{\min}^2\big).
+\]
+Raising to the $-1/4$ power and using $r\ge2$ gives both inequalities.
+\end{proof}
+
+For $z,w,p,q\in\{\pm1\}^n$ define $\xi=\alpha(z-w+p-q)$ and $A=A_{z,w}+A_{p,q}$ (entries in $\{-2,\dots,2\}$), and the \emph{stationary set}
+\begin{equation}
+\Qset(\beta)=\begin{cases}\{(z,w,p,q):\,z-w+p-q=0\}, &\beta=0,\\[2pt]
+\{(z,w,p,q):\,z-w+p-q=0\ \text{and}\ A_{z,w}+A_{p,q}=0\}, &\beta>0.\end{cases}
+\label{eq:Qset}
+\end{equation}
+
+\begin{theorem}[Exact scale-expansion limits]\label{thm:moments}
+Let $\alpha>0$, $x_i\in\R^n$ be fixed and $X\sim\mathcal N(0,\tilde\Sigma)$ with $\tilde\Sigma\succ0$ and $\lambda_{\min}=\lambda_{\min}(\tilde\Sigma)$.
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Product kernel ($\beta=0$).} When $\tilde\Sigma=\tilde S^2$ is diagonal,
+\begin{align*}
+\E K_{\rm sep}(X,x_i)&=\prod_{j=1}^n\Big(\tfrac12+\tfrac12\cos(2\alpha x_{i,j})e^{-2\alpha^2\tilde\sigma_j^2}\Big)\ \xrightarrow{\tilde\sigma_{\min}\to\infty}\ 2^{-n},\\
+\E K_{\rm sep}(X,x_i)^2&=\prod_{j=1}^n\Big(\tfrac38+\tfrac12\cos(2\alpha x_{i,j})e^{-2\alpha^2\tilde\sigma_j^2}+\tfrac18\cos(4\alpha x_{i,j})e^{-8\alpha^2\tilde\sigma_j^2}\Big)\ \xrightarrow{\tilde\sigma_{\min}\to\infty}\ \Big(\tfrac38\Big)^n.
+\end{align*}
+For general $\tilde\Sigma\succ0$, as $\lambda_{\min}\to\infty$, $K_{\rm sep}(X,x_i)\Rightarrow\prod_{j=1}^n\cos^2 U_j$ in distribution ($U_j$ i.i.d.\ uniform on $(0,\pi)$), with the same moment limits $2^{-n}$ and $(3/8)^n$.
+\item \textbf{First moment ($\beta>0$).} With the second term omitted if $n=1$,
+\[
+\big|\E K(X,x_i)-2^{-n}\big|\le(1-2^{-n})\max\Big\{e^{-2n\alpha^2\lambda_{\min}},\ \big(1+4\beta^2\lambda_{\min}^2\big)^{-1/2}\Big\},
+\]
+where $(1+4\beta^2\lambda_{\min}^2)^{-1/2}\le 1/(2\beta\lambda_{\min})$, independent of $n$.
+\item \textbf{Second moment ($\beta\ge0$).} For every $n\ge1$, $\lim_{\lambda_{\min}\to\infty}\E K(X,x_i)^2=|\Qset(\beta)|/16^n$, and for $\beta>0$, $n\ge2$,
+\[
+\Big|\E K(X,x_i)^2-\frac{|\Qset(\beta)|}{16^n}\Big|\le\Big(1-\frac{|\Qset(\beta)|}{16^n}\Big)\max\Big\{e^{-2\alpha^2\lambda_{\min}},\ \big(1+4\beta^2\lambda_{\min}^2\big)^{-1/2}\Big\}
+\]
+(for $\beta=0$ only the first term appears), likewise independent of $n$.
+\item \textbf{Counting.} $|\Qset(0)|=6^n$. For $\beta>0$,
+\[
+|\Qset(\beta)|=2^{n-1}\Big[(1+\sqrt2)^{n+1}+(1-\sqrt2)^{n+1}\Big]=\tfrac12\Big[(1+\sqrt2)(2+2\sqrt2)^n+(1-\sqrt2)(2-2\sqrt2)^n\Big],
+\]
+equivalently $q_n:=|\Qset(\beta)|$ satisfies $q_n=4q_{n-1}+4q_{n-2}$ with $q_0=1$, $q_1=6$ (so $q_1,\dots,q_8=6,28,136,656,3168,15296,73856,356608$). Consequently,
+\[
+2\cdot4^n-2^n\le|\Qset(\beta)|\le6^n,\qquad \frac{|\Qset(\beta)|}{16^n}\sim\frac{1+\sqrt2}{2}\Big(\frac{1+\sqrt2}{8}\Big)^n\approx1.207\,(0.3018)^n,
+\]
+with equality $|\Qset(\beta)|=6^n$ only for $n=1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) In the diagonal case, expand $\cos^2\theta=\frac12(1+\cos2\theta)$ and $\cos^4\theta=\frac38+\frac12\cos2\theta+\frac18\cos4\theta$ coordinatewise; the general $\tilde\Sigma\succ0$ statement is the $\beta=0$ case of \cref{thm:law}.
+
+(b) By \eqref{eq:Kexpansion}, $\E K-2^{-n}=4^{-n}\sum_{z\ne w}e^{i\Delta_{z,w}(x_i)}\E e^{-i\Delta_{z,w}(X)}$ ($4^n-2^n$ terms). Apply \cref{lem:gauss} with $v=\tilde\Sigma^{1/2}\xi_{z,w}$ and $W=\tilde\Sigma^{1/2}A_{z,w}\tilde\Sigma^{1/2}$. If $A_{z,w}=0$ and $z\ne w$, connectedness of the path forces $z_j z_{j+1}=w_j w_{j+1}$ for all $j$, hence $w=-z$ and $\|\xi_{z,w}\|_2^2=4n\alpha^2$, so $\|v\|_2^2\ge 4n\alpha^2\lambda_{\min}$ and \eqref{eq:gauss_modulus} is at most $e^{-2n\alpha^2\lambda_{\min}}$. If $A_{z,w}\ne0$, it is a nonzero symmetric integer matrix with zero diagonal, so \cref{lem:sv}(2) gives $\det(I+4\beta^2 W^2)^{-1/4}\le(1+4\beta^2\lambda_{\min}^2)^{-1/2}$, while the exponential factor is $\le1$.
+
+(c) Squaring \eqref{eq:Kexpansion} gives $K(X,x_i)^2=16^{-n}\sum_{z,w,p,q}e^{-i[\Delta_{z,w}(X)+\Delta_{p,q}(X)]}e^{i[\Delta_{z,w}(x_i)+\Delta_{p,q}(x_i)]}$ with $\Delta_{z,w}+\Delta_{p,q}=\xi^\top x+\beta x^\top A x$. On $\Qset(\beta)$ the exponent vanishes and each term equals $1$. Off $\Qset(\beta)$ either $A=0$ and $\xi\ne0$ (entries in $\alpha\{0,\pm2,\pm4\}$, so $\|\xi\|_2^2\ge4\alpha^2$ and $\|v\|_2^2\ge4\alpha^2\lambda_{\min}$), or $A\ne0$, which is a nonzero symmetric integer matrix with zero diagonal, so \cref{lem:sv}(2) bounds its expectation modulus by $(1+4\beta^2\lambda_{\min}^2)^{-1/2}$. Summing \eqref{eq:gauss_modulus} over the $16^n-|\Qset(\beta)|$ non-stationary quadruples gives the bound and limit.
+
+(d) At each site $j$, $z_j-w_j+p_j-q_j=0$ has six solutions in $\{\pm1\}^4$, giving $|\Qset(0)|=6^n$. These partition into three classes of size two: $\mathcal C_0=\{(\varepsilon,\varepsilon,\varepsilon,\varepsilon)\}$, $\mathcal C_A=\{(\varepsilon,\varepsilon,-\varepsilon,-\varepsilon)\}$, $\mathcal C_B=\{(\varepsilon,-\varepsilon,-\varepsilon,\varepsilon)\}$ ($\varepsilon=\pm1$). For $\beta>0$, the bond condition $b(t_j,t_{j+1}):=z_j z_{j+1}-w_j w_{j+1}+p_j p_{j+1}-q_j q_{j+1}=0$ holds whenever either endpoint lies in $\mathcal C_0$ or both lie in the same class, and fails ($b=\pm4$) iff one lies in $\mathcal C_A$ and the other in $\mathcal C_B$. Since this depends only on the classes, $|\Qset(\beta)|=2^n\,\mathbf 1^\top T^{n-1}\mathbf 1$ with transfer matrix
+\[
+T=\begin{pmatrix}1&1&1\\1&1&0\\1&0&1\end{pmatrix}.
+\]
+The eigenvalues of $T$ are $1,1\pm\sqrt2$; the eigenvalue-$1$ eigenvector $(0,1,-1)^\top$ is orthogonal to $\mathbf 1$, yielding the closed form and recurrence $q_n=4q_{n-1}+4q_{n-2}$. The lower bound follows from $(\mathcal C_0\cup\mathcal C_A)^n\cup(\mathcal C_0\cup\mathcal C_B)^n\subseteq\Qset(\beta)$ with intersection $\mathcal C_0^n$ of size $2^n$; the upper bound is $\Qset(\beta)\subseteq\Qset(0)$.
+\end{proof}
+
+\begin{theorem}[Random-phase limit law]\label{thm:law}
+Let $\alpha>0$, $\beta>0$, $n\ge2$, and set $\zeta(z)=(z_1,\dots,z_n,\,z_1 z_2,\dots,z_{n-1}z_n)\in\{\pm1\}^{2n-1}$,
+\[
+F(\varphi)=\Big|2^{-n}\sum_{z\in\{\pm1\}^n}e^{-i\varphi\cdot\zeta(z)}\Big|^2,\qquad \varphi\in\R^{2n-1},
+\]
+and $\Theta(x)=(\alpha x_1,\dots,\alpha x_n,\,\beta x_1 x_2,\dots,\beta x_{n-1}x_n)\in\R^{2n-1}$, so $K(x,x')=F(\Theta(x)-\Theta(x'))$. Let $\Omega\sim\operatorname{Unif}(\Tor^{2n-1})$ with $\Tor^{2n-1}=(\R/2\pi\Z)^{2n-1}$. Then for all fixed $x_1,\dots,x_N\in\R^n$ and $X\sim\mathcal N(0,\tilde\Sigma)$, as $\lambda_{\min}(\tilde\Sigma)\to\infty$,
+\[
+\big(K(X,x_1),\dots,K(X,x_N)\big)\ \Longrightarrow\ \big(F(\Omega-\Theta(x_1)),\dots,F(\Omega-\Theta(x_N))\big)\quad\text{in distribution.}
+\]
+In particular, $K(X,x')\Rightarrow\Kinf:=F(\Omega)$ for every $x'$, all mixed moments converge, and for $m\ge1$,
+\begin{equation}
+\E\Kinf^m=\frac{|\mathcal Q_m(\beta)|}{4^{mn}},\qquad \mathcal Q_m(\beta)=\Big\{(z_k,w_k)_{k=1}^m:\ \sum_{k=1}^m(z_k-w_k)=0,\ \ \sum_{k=1}^m A_{z_k,w_k}=0\Big\},
+\label{eq:Qm}
+\end{equation}
+with $|\mathcal Q_1|=2^n$ and $\mathcal Q_2=\Qset(\beta)$. For $\beta=0$ (or $n=1$), the same holds on $\Tor^n$ with $\zeta(z)=z$, $F(\varphi)=\prod_{j=1}^n\cos^2\varphi_j$, and no bond condition.
+\end{theorem}
+\begin{proof}
+Because $F$ is continuous and $2\pi$-periodic in each coordinate, $(K(X,x_i))_{i=1}^N$ is a continuous function of $\Theta(X)\bmod 2\pi$ on $\Tor^{2n-1}$. By the continuous mapping theorem and the Weyl--L\'evy criterion on $\Tor^{2n-1}$ \cite{kuipers1974}, it suffices to prove $\E e^{i\mathfrak m\cdot\Theta(X)}\to0$ for every fixed nonzero $\mathfrak m=(k,l)\in\Z^n\times\Z^{n-1}$. Writing $\mathfrak m\cdot\Theta(X)=\alpha k^\top X+\beta X^\top A_l X$, where $A_l$ is symmetric tridiagonal with zero diagonal and off-diagonal entries $l_j/2$: if $l=0$, then $k\ne0$ and \cref{lem:gauss} gives $|\E e^{i\alpha k^\top X}|=\exp(-\frac12\alpha^2 k^\top\tilde\Sigma k)\le e^{-\alpha^2\lambda_{\min}/2}\to0$; if $l\ne0$, then $A_l$ has rank $\ge2$ (\cref{lem:sv}(1)) and smallest nonzero singular value $s(A_l)>0$, so \cref{lem:gauss} yields modulus at most $(1+4\beta^2\lambda_{\min}^2 s(A_l)^2)^{-1/2}\to0$. Boundedness of $F$ gives convergence of all mixed moments, and $\E e^{-i\Omega\cdot\mathfrak n}=\mathbb 1[\mathfrak n=0]$ yields \eqref{eq:Qm}.
+\end{proof}
+
+\begin{remark}[Interpretation and comparison with Haar-random states]\label{rem:haar}
+The limit $\Kinf=F(\Omega)$ is a non-degenerate random-phase variable with $\Var\Kinf=|\Qset(\beta)|/16^n-4^{-n}\ge(4^n-2^n)/16^n>0$ at every $n$, and is independent of the training point. Three limits must be distinguished: $\lambda_{\min}\to\infty$ at fixed $n$ (\cref{thm:law}); $n\to\infty$ of the limiting moments (exponential decay); and joint limits $\lambda_{\min}=\lambda_{\min}(n)\to\infty$ (\cref{rem:joint}). For independent Haar-random pure states in dimension $d=2^n$ \cite{collins2006,thanasilp2024}, $\E F_{\rm H}=1/d=\E\Kinf$, whereas $\E F_{\rm H}^2=2/(d(d+1))$ differs from $|\Qset(\beta)|/16^n$ by an exponentially growing factor $0.604\,(1.207)^n$ ($@@HAAR2@@$ at $n=2$, $@@HAAR8@@$ at $n=8$; \cref{tab:haar}). Similarly, $\E\Kinf^2/(\E\Kinf)^2\sim1.207\,(1.207)^n$ grows exponentially, so the path-circuit random-phase limit is not equivalent to a Haar ensemble.
+\end{remark}
+
+@@T_HAAR@@
+
+\begin{remark}[Scale requirements, relative accuracy and non-commuting limits]\label{rem:joint}
+\Cref{thm:moments} certifies an absolute first- or second-moment error $\varepsilon$ for every $n\ge2$ once $\lambda_{\min}\ge\max\{1/(2\beta\varepsilon),\,\ln(1/\varepsilon)/(2\alpha^2)\}$ (with $2n\alpha^2$ for the first moment), with no $n$-dependence. Obtaining relative accuracy $\delta$ directly from the term-by-term union bound sets $\varepsilon=\delta|\Qset(\beta)|/16^n$ and therefore requires $\lambda_{\min}$ exponential in $n$. However, exact finite-scale evaluation of $\E_{X,x_i}[K(X,x_i)^2]$ ($x_i\sim\mathcal N(0,I_n)$, $\alpha=0.5$, $\beta=0.25$) for $n=2,\dots,6$ yields $(\E K^2/(|\Qset|/16^n)-1)\beta\lambda_{\min}\approx 1.08,1.80,2.01,2.49,2.97$ at $\tilde\sigma=80$, consistent with a polynomial relative-error scaling $O(n/(\beta\lambda_{\min}))$ driven by single-bond rank-$2$ defects (whose $\xi=0$ multiplicity relative to $|\Qset(\beta)|$ grows linearly in $n$); proving this polynomial relative-error bound for general $n$ remains open. Furthermore, the limits $\beta\downarrow0$ and $\lambda_{\min}\to\infty$ do not commute: $\lim_{\beta\downarrow0}\lim_{\lambda_{\min}\to\infty}\E K^2=|\Qset(\beta)|/16^n<(3/8)^n=\lim_{\lambda_{\min}\to\infty}\E K^2|_{\beta=0}$ for all $n\ge2$, with bond angles equidistributing once $\beta\lambda_{\min}\gg1$ (\cref{tab:cross}).
+\end{remark}
+
+\subsection{General interaction graphs and the Widom--Rowlinson count}\label{sec:graphs}
+Let $G=([n],E)$ be any simple graph and set $\theta_z(x)=\alpha\sum_j x_j z_j+\beta\sum_{\{j,k\}\in E}x_j x_k z_j z_k$. Because every nonzero symmetric zero-diagonal matrix has rank $\ge2$ (\cref{lem:sv}(1)), \cref{thm:law} extends verbatim to $K_G(x,x')=F_G(\Theta_G(x)-\Theta_G(x'))$ on $\Tor^{n+|E|}$; moreover, because \cref{lem:sv}(2) holds for arbitrary symmetric integer zero-diagonal matrices, the $n$-independent non-asymptotic bounds of \cref{thm:moments}(b)--(c) also hold for $K_G$ on every simple graph $G$ (replacing $e^{-2n\alpha^2\lambda_{\min}}$ by $e^{-2\alpha^2\lambda_{\min}}$ in (b) if $G$ is disconnected), with stationary set
+\[
+\Qset(G)=\Big\{(z,w,p,q):\ z-w+p-q=0,\ \ z_j z_k-w_j w_k+p_j p_k-q_j q_k=0\ \ \forall\{j,k\}\in E\Big\}.
+\]
+\begin{proposition}[Stationary-set count for general graphs]\label{prop:graphs}
+Let $\kappa(G[U])$ denote the number of connected components of the induced subgraph $G[U]$ ($\kappa(G[\emptyset])=0$). Then
+\[
+|\Qset(G)|=2^n\sum_{U\subseteq[n]}2^{\kappa(G[U])},
+\]
+so $\lim_{\lambda_{\min}\to\infty}\E K_G(X,x')^2=|\Qset(G)|/16^n$. The count is non-increasing under edge additions and satisfies $2\cdot4^n-2^n\le|\Qset(G)|\le6^n$, with equality at $6^n$ for the empty graph and at $2\cdot4^n-2^n$ for the complete graph $K_n$.
+\end{proposition}
+\begin{proof}
+Each site tuple $t_j=(z_j,w_j,p_j,q_j)$ lies in $\mathcal C_0,\mathcal C_A,\mathcal C_B$ (two sign choices each), and an edge $\{j,k\}\in E$ is satisfied iff its endpoints are not assigned to $\{\mathcal C_A,\mathcal C_B\}$. A class map $\tau:[n]\to\{0,A,B\}$ is therefore admissible iff every connected component of $G[U]$ (where $U=\{j:\tau(j)\ne0\}$) is monochromatic in $\{A,B\}$, giving $2^{\kappa(G[U])}$ choices; multiplying by the $2^n$ free signs yields the formula. Edge monotonicity follows from $\Qset(G')\subseteq\Qset(G)$ for $E\subseteq E'$, and the complete graph has $\kappa(K_n[U])=1$ for all $U\ne\emptyset$, giving $2^n[1+2(2^n-1)]=2\cdot4^n-2^n$.
+\end{proof}
+
+\begin{remark}[Combinatorial identification and locality vs.\ Haar fidelities]\label{rem:complete}
+The sum $Z_{\rm WR}(G):=\sum_{U\subseteq[n]}2^{\kappa(G[U])}=|\Qset(G)|/2^n$ is the partition function at unit fugacity of the classical \emph{two-type Widom--Rowlinson model} on $G$ (equivalently, the number of graph homomorphisms from $G$ into the looped 3-vertex path $P_3$ \cite{widom1970,brightwell1999}). On the path $P_n$, $Z_{\rm WR}(P_n)=\frac12[(1+\sqrt2)^{n+1}+(1-\sqrt2)^{n+1}]=3,7,17,41,\dots$ are the classical half-companion Pell numbers. For the complete graph $K_n$, $|\Qset(K_n)|/16^n=2\cdot4^{-n}-8^{-n}$, whose ratio to the Haar second moment $2/(4^n+2^n)$ is $1+\frac12(2^{-n}-4^{-n})\to1$. Thus \emph{interaction locality}, rather than entanglement per se, separates the random-phase limit from Haar fidelities (\cref{sec:graph_exp}). In terms of IQP anticoncentration \cite{bremner2016,hangleiter2018}, the normalised second moment $4^n|\Qset(G)|/16^n$ measures the collision excess of the random-phase output distribution over uniform probabilities: it converges to the Haar Porter--Thomas factor $2$ for $K_n$ while diverging exponentially as $1.207^{n+1}$ on the nearest-neighbour path $P_n$.
+\end{remark}
