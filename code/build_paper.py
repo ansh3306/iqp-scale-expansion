@@ -21,6 +21,7 @@ E1  = load_json("out/energy40_mis.json", "../results/energy40_mis.json")
 E2  = load_json("out/energy40_rkhs.json", "../results/energy40_rkhs.json")
 SC1 = load_json("out/scale_curve_mis.json", "../results/scale_curve_mis.json")
 SC2 = load_json("out/scale_curve_rkhs.json", "../results/scale_curve_rkhs.json")
+BV2 = load_json("out/bias_variance_s2.json", "../results/bias_variance_s2.json")
 SL, LB, LL, CR, FS, SA = (
     load_json(f"out/{f}.json", f"../results/{f}.json")
     for f in ("scale_lambda", "lambda_best", "limit_law", "crossover", "filter_sens", "setting_a")
@@ -266,6 +267,11 @@ V["S2_F2DI_P"]  = pn(H2["rff2di_vs_adaptive2di_ood"])
 V["S2_GBS"]     = f"{SM2['XGBoost (standardized)']['ood'][0]:.3f}"
 V["S2_GBS_PD"]  = f"${f3(P2['xgbstd_vs_adaptive2di_ood']['mean'])}$"
 V["S2_GBS_P"]   = pn(H2["xgbstd_vs_adaptive2di_ood"])
+V["S2_BV_BIAS_L9"] = f"{BV2['results']['1e-09']['bias2']:.3f}"
+V["S2_BV_VAR_L9"]  = f"{BV2['results']['1e-09']['var']:.3f}"
+V["S2_BV_BIAS_L3"] = f"{BV2['results']['0.001']['bias2']:.3f}"
+V["S2_BV_VAR_L3"]  = f"{BV2['results']['0.001']['var']:.3f}"
+V["S2_BV_NTEST"]   = f"{BV2['n_test']:,}"
 V["S2_DSD"]     = f"{P2['dsd_vs_static_ood']['mean']:.3f}"
 V["S2_DSD_OOD"] = f"{SM2['DSD']['ood'][0]:.3f}"
 V["S2_RG_ID"]   = f"{SM2['Ridge (standardized)']['id'][0]:.3f}"
@@ -471,7 +477,7 @@ for i, s_ in enumerate(SC1["grid"]):
 L += ["\\midrule", f"limit & 1 & {SC1['limit_mse']:.3f} & 1 & {SC2['limit_mse']:.3f} \\\\",
       f"$\\Var g_0$ & & {SC1['mean_pred_mse']:.3f} & & {SC2['mean_pred_mse']:.3f} \\\\",
       "\\bottomrule", "\\end{tabular}",
-      "\\caption{Mean predictor energy relative to mean $\\bm a^\\top\\Ginf\\bm a$, and mean risk $\\E(\\hat f-g_0)^2$ ($\\pm1$ s.e.\\ over " + V["NSEED"] + " seeds), for uncentered static QKRR ($n=8$, $\\lambda=10^{-3}$); $6000$ test points per seed and scale. Underlying data of \\cref{fig:scale}.}",
+      "\\caption{Mean predictor energy relative to mean $\\bm a^\\top\\Ginf\\bm a$, and mean risk $\\E(\\hat f-g_0)^2$ ($\\pm1$ s.e.\\ across the " + V["NSEED"] + " seed-level estimates, distinct from per-seed test-set Monte Carlo error), for uncentered static QKRR ($n=8$, $\\lambda=10^{-3}$); $6000$ test points per seed and scale. Underlying data of \\cref{fig:scale}.}",
       "\\label{tab:scale}", "\\end{table}"]
 V["T_SCALE"] = "\n".join(L)
 

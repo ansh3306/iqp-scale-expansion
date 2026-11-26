@@ -34,7 +34,20 @@ C_GRID = [0.2, 0.25, 0.35, 0.45, 0.6, 0.75, 1.0, 1.25]
 G_GRID = [0.03, 0.06, 0.125, 0.25, 0.5, 1.0]
 L_GRID = [1e-5, 1e-4, 1e-3, 1e-2, 1e-1]
 RFF_D = 256
-R = {"has_xgboost": HAS_XGB}
+import importlib.metadata as _im, platform as _pf
+R = {
+    "has_xgboost": HAS_XGB,
+    "gbt_backend": "xgboost.XGBRegressor" if HAS_XGB else "sklearn.ensemble.HistGradientBoostingRegressor",
+    "environment": {
+        "python": _pf.python_version(),
+        "numpy": _im.version("numpy"),
+        "scipy": _im.version("scipy"),
+        "pandas": _im.version("pandas"),
+        "matplotlib": _im.version("matplotlib"),
+        "scikit-learn": _im.version("scikit-learn"),
+        "xgboost": _im.version("xgboost") if HAS_XGB else None,
+    },
+}
 
 # ------------------------------------------------------------------ kernels
 _G = {}
