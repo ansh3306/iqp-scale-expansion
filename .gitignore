@@ -14,3 +14,4 @@ code/paper_template.tex
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+.idea/
