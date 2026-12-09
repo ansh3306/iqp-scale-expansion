@@ -1,26 +1,27 @@
 \subsection{The RKHS of the kernel and exact norms}\label{sec:rkhs}
-Since $K(x,x')=4^{-n}\sum_{z,w}\cos\big(\Delta_{z,w}(x)-\Delta_{z,w}(x')\big)$ and the $2^n$ diagonal terms $z=w$ sum to $2^{-n}$, we have $K=2^{-n}+\sum_{z\ne w}\big(\phi^{\cos}_{z,w}\otimes\phi^{\cos}_{z,w}+\phi^{\sin}_{z,w}\otimes\phi^{\sin}_{z,w}\big)$ with $\phi^{\cos}_{z,w}=2^{-n}\cos\Delta_{z,w}$ and $\phi^{\sin}_{z,w}=2^{-n}\sin\Delta_{z,w}$. A kernel $\sum_r \phi_r\otimes\phi_r$ with finitely many real functions has RKHS $\operatorname{span}\{\phi_r\}$ and $\|f\|_{\RKHS}^2=\min\{\sum_r\vartheta_r^2 : f=\sum_r\vartheta_r\phi_r\}$ \cite{aronszajn1950}. Grouping identical unordered phases $\{\pm\Delta\}$ shows that
+Since $K(x,x')$ in \eqref{eq:Kexpansion} is real-valued (equivalently, $\Delta_{w,z}=-\Delta_{z,w}$ cancels the odd imaginary sine terms across symmetric pairs $(z,w)$ and $(w,z)$), taking the real part yields
+\[
+K(x,x')=4^{-n}\sum_{z,w}\cos\big(\Delta_{z,w}(x)-\Delta_{z,w}(x')\big).
+\]
+Separating the $2^n$ diagonal terms $z=w$ (which sum to $4^{-n}\cdot 2^n=2^{-n}$) and applying $\cos(a-b)=\cos a\cos b+\sin a\sin b$ to the off-diagonal terms gives
+\[
+K(x,x')=2^{-n}+\sum_{z\ne w}\Big[\big(2^{-n}\cos\Delta_{z,w}(x)\big)\big(2^{-n}\cos\Delta_{z,w}(x')\big)+\big(2^{-n}\sin\Delta_{z,w}(x)\big)\big(2^{-n}\sin\Delta_{z,w}(x')\big)\Big].
+\]
+Defining the real feature functions $\phi^{\cos}_{z,w}:=2^{-n}\cos\Delta_{z,w}$ and $\phi^{\sin}_{z,w}:=2^{-n}\sin\Delta_{z,w}$, and writing $(f\otimes f)(x,x'):=f(x)f(x')$, this takes the finite-rank form
+\[
+K=2^{-n}(1\otimes 1)+\sum_{z\ne w}\big(\phi^{\cos}_{z,w}\otimes\phi^{\cos}_{z,w}+\phi^{\sin}_{z,w}\otimes\phi^{\sin}_{z,w}\big).
+\]
+A kernel $\sum_r \phi_r\otimes\phi_r$ with finitely many real functions has RKHS $\operatorname{span}\{\phi_r\}$ and $\|f\|_{\RKHS}^2=\min\{\sum_r\vartheta_r^2 : f=\sum_r\vartheta_r\phi_r\}$ \cite{aronszajn1950}. Grouping identical unordered phases $\{\pm\Delta\}$ shows that
 \begin{equation}
 \RKHS=\operatorname{span}_{\R}\big\{1,\ \cos\Delta_{z,w},\ \sin\Delta_{z,w}:\ z\ne w\big\}.
 \label{eq:rkhs}
 \end{equation}
 
-\begin{lemma}[Exponentials of distinct polynomial phases]\label{lem:indep}
-Let $P_1,\dots,P_m$ be pairwise distinct real polynomials on $\R^n$ without constant term, and let $p_1,\dots,p_m$ be complex polynomials such that $\sum_{k=1}^m p_k(x)e^{iP_k(x)}=0$ for all $x\in\R^n$. Then $p_k\equiv0$ for every $k$. In particular, $\{e^{iP_k}\}_{k=1}^m$ is linearly independent over $\C$.
-\end{lemma}
-\begin{proof}
-We induct on $m$; the case $m=1$ is immediate since $e^{iP_1(x)}\ne0$. Suppose $m\ge2$. If $p_1\equiv0$, the claim follows directly from the induction hypothesis; assume $p_1\not\equiv0$ and let $d_1=\deg p_1\ge0$. Dividing by $e^{iP_1(x)}$ yields
-\[
-p_1(x)+\sum_{k=2}^m p_k(x)\,e^{iQ_k(x)}=0,\qquad Q_k:=P_k-P_1.
-\]
-Each $Q_k$ is a nonzero real polynomial without constant term, hence nonconstant, so $\{v\in\R^n:\partial_v Q_k\equiv0\}$ is a proper linear subspace of $\R^n$. Since $\R^n$ is not a finite union of proper subspaces, there exists $v\in\R^n$ such that $\partial_v Q_k\not\equiv0$ for all $k\ge2$. For each $k\ge2$, define the differential operator $D_k q:=\partial_v q+i q\,\partial_v Q_k$ on polynomials, so that $\partial_v(q\,e^{iQ_k})=(D_k q)\,e^{iQ_k}$. If $q\not\equiv0$, then $\deg(\partial_v q)<\deg q\le\deg(q\,\partial_v Q_k)$ (using $\deg 0=-\infty$, and noting that $\deg(\partial_v Q_k)\ge0$ even when $Q_k$ is linear), so the leading homogeneous part of $D_k q$ is nonzero and $D_k q\not\equiv0$. By induction on $r\ge1$, $q\not\equiv0$ implies $D_k^r q\not\equiv0$. Applying $\partial_v^{d_1+1}$ annihilates $p_1$ (as $\partial_v$ strictly lowers degree) and yields
-\[
-\sum_{k=2}^m \big(D_k^{d_1+1} p_k\big)(x)\,e^{iQ_k(x)}=0,
-\]
-a relation with $m-1$ pairwise distinct phases without constant term. By the induction hypothesis, $D_k^{d_1+1}p_k\equiv0$ for all $k\ge2$, whence $p_k\equiv0$ for all $k\ge2$, and therefore $p_1\equiv0$, a contradiction.
-\end{proof}
+Since exponentials of pairwise distinct real polynomials without constant term are linearly independent over $\C$ (\cref{lem:indep} in the Appendix), the constant $1$ together with $\{\cos\Delta,\sin\Delta\}$ over distinct nonzero unordered phases $\{\pm\Delta\}$ forms an orthogonal basis of $\RKHS$: specifically, letting $M(\Delta):=\#\{(z,w):\Delta_{z,w}\in\{\Delta,-\Delta\}\}$ for any nonzero phase $\Delta$, we have $\|1\|_{\RKHS}^2=2^n$ and $\|\cos\Delta\|_{\RKHS}^2=\|\sin\Delta\|_{\RKHS}^2=4^n/M(\Delta)$. Explicitly, $\dim\RKHS=1+2U_n$, where $U_n$ is the number of distinct nonzero unordered phases $\{\pm\Delta_{z,w}\}$; enumeration gives $\dim\RKHS=13,49,185,705,2681,10193,38761$ for $n=2,\dots,8$ (against $4^8=65{,}536$).
 
-By \cref{lem:indep}, the constant $1$ together with $\{\cos\Delta,\sin\Delta\}$ over distinct nonzero unordered phases $\{\pm\Delta\}$ forms an orthogonal basis of $\RKHS$: specifically, letting $M(\Delta):=\#\{(z,w):\Delta_{z,w}\in\{\Delta,-\Delta\}\}$ for any nonzero phase $\Delta$, we have $\|1\|_{\RKHS}^2=2^n$ and $\|\cos\Delta\|_{\RKHS}^2=\|\sin\Delta\|_{\RKHS}^2=4^n/M(\Delta)$. Explicitly, $\dim\RKHS=1+2U_n$, where $U_n$ is the number of distinct nonzero unordered phases $\{\pm\Delta_{z,w}\}$; enumeration gives $\dim\RKHS=13,49,185,705,2681,10193,38761$ for $n=2,\dots,8$ (against $4^8=65{,}536$).
+
+\subsection{Benchmark targets and $\RKHS$-membership}\label{sec:benchmark_targets}
+The explicit basis characterization above allows us to verify membership and compute exact norms for concrete target functions. In Setting~B, $f_{0,\Sigma}(x)=g(\Sigma^{-1/2}x)$ may be formed from any square-integrable function $g(u)$. For our empirical benchmarks, we instantiate $g$ with two specific test functions chosen to isolate the effect of kernel collapse from model misspecification: (i) a \emph{misspecified} target $g_0\notin\RKHS$ with decoupled linear and nearest-neighbour quadratic phases, representing the realistic regime with nonzero approximation error; and (ii) a \emph{well-specified} target $g_0^{\rm rkhs}\in\RKHS$ with coupled single-spin-flip phases, representing the ideal zero-approximation-error regime where any OOD degradation is strictly attributable to scale-expansion collapse rather than hypothesis-class mismatch. The following lemma verifies their $\RKHS$-membership and computes the exact RKHS norm of $g_0^{\rm rkhs}$.
 
 \begin{lemma}[Membership and exact RKHS norm]\label{lem:rkhs}
 Let $\beta>0$ and $n\ge2$.
@@ -41,3 +42,5 @@ In particular, at $n=8$, $\|g_0^{\rm rkhs}\|_{\RKHS}^2=896$ and $\|g_0^{\rm rkhs
 \|g_0^{\rm rkhs}\|_{\RKHS}^2 = \frac1n\sum_{j=1}^n \frac{4^n}{M(P_j)} = \frac1n\Big(2\cdot\frac{4^n}{2^{n-1}}+(n-2)\frac{4^n}{2^{n-2}}\Big)=2^{n+2}\frac{n-1}{n}.\qedhere
 \]
 \end{proof}
+
+Consequently, evaluating static QKRR on both $g_0$ and $g_0^{\rm rkhs}$ demonstrates that OOD collapse under scale expansion is intrinsic to the kernel rather than an artefact of model misspecification: the predictor fails even when the target lies strictly inside $\RKHS$. Moreover, the exponential norm scaling $\|g_0^{\rm rkhs}\|_{\RKHS}^2 = \Theta(2^n)$ shows that even after scale-conditioning removes OOD collapse, well-specified IQP targets incur a severe regularisation and sample-complexity penalty as $n$ grows.

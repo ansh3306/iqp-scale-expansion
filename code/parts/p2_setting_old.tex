@@ -1,18 +1,20 @@
 %==============================================================================
 \section{Setting and notation}\label{sec:setup}
-\paragraph{Notation conventions.} Throughout the paper, $z,w,p,q\in\{\pm1\}^n$ denote computational-basis spin strings, $x,x'\in\R^n$ raw covariates, $u=S^{-1}x\in\R^n$ standardised covariates, and $\Phi$ the feature-map label in $U_\Phi$.
+\paragraph{Notation conventions.} Throughout the paper, $z,w,p,q\in\{\pm1\}^n$ denote computational-basis spin strings, $x,x'\in\R^n$ raw covariates, $u=S^{-1}x\in\R^n$ standardised covariates, and $U_\Phi$ the feature circuit corresponding to feature map $\Phi$.
 
 \subsection{Scale shift}
-Let $\mathcal X=\R^n$ and $\mathcal Y=\R$. In the diagonal scale-shift model, training covariates follow $x\sim\mu=\mathcal N(0,S^2)$ with $S=\diag(\sigma_1,\dots,\sigma_n)$, $\sigma_j>0$, and deployment covariates follow $X\sim\tilde\mu=\mathcal N(0,\tilde S^2)$ with $\tilde S=\diag(\tilde\sigma_1,\dots,\tilde\sigma_n)$, $r_j=\tilde\sigma_j/\sigma_j>1$, $\tilde\sigma_{\min}=\min_j\tilde\sigma_j$. The likelihood ratio is
+Let $\mathcal X=\R^n$ and $\mathcal Y=\R$. Consider first the case of independent coordinates whose variances expand at deployment: training covariates (input data points) follow $x\sim\mu=\mathcal N(0,S^2)$ with $S=\diag(\sigma_1,\dots,\sigma_n)$, $\sigma_j>0$, and test covariates follow $X\sim\tilde\mu=\mathcal N(0,\tilde S^2)$ with $\tilde S=\diag(\tilde\sigma_1,\dots,\tilde\sigma_n)$, scale ratios $r_j=\tilde\sigma_j/\sigma_j>1$, and $\tilde\sigma_{\min}=\min_j\tilde\sigma_j$. The density (likelihood) ratio between test and training distributions is
 \begin{equation}
-w(x)=\frac{d\tilde\mu}{d\mu}(x)=\Big(\prod_{j=1}^n r_j^{-1}\Big)\exp\Big[\sum_{j=1}^n\frac{x_j^2}{2\sigma_j^2}\Big(1-\frac1{r_j^2}\Big)\Big],
+w(x)=\frac{d\tilde\mu}{d\mu}(x)=\Big(\prod_{j=1}^n r_j^{-1}\Big)\exp\Big[\sum_{j=1}^n\frac{x_j^2}{2\sigma_j^2}\Big(1-\frac1{r_j^2}\Big)\Big].
 \end{equation}
-which is unbounded whenever some $r_j>1$, with $\E_\mu w^2=\prod_j(r_j\sqrt{2-r_j^2})^{-1}$ if $\max_j r_j<\sqrt2$ and $+\infty$ otherwise. Our asymptotic theorems in \cref{sec:moments,sec:energy} hold more generally for arbitrary non-diagonal Gaussian test covariances $X\sim\mathcal N(0,\tilde\Sigma)$ with $\tilde\Sigma\succ0$ and minimum eigenvalue $\lambda_{\min}:=\lambda_{\min}(\tilde\Sigma)\to\infty$ (recovering $\lambda_{\min}=\tilde\sigma_{\min}^2$ when $\tilde\Sigma=\tilde S^2$). We distinguish two conditional response models:
+Whenever some $r_j>1$, $w(x)$ is unbounded, and its second moment $\E_\mu w^2=\prod_j(r_j\sqrt{2-r_j^2})^{-1}$ is finite only for $\max_j r_j<\sqrt2$ (and $+\infty$ otherwise), placing large scale expansion outside standard finite-variance covariate-shift regimes. Our asymptotic theorems in \cref{sec:moments,sec:energy} hold more generally for arbitrary non-diagonal Gaussian test covariances $X\sim\mathcal N(0,\tilde\Sigma)$ with $\tilde\Sigma\succ0$ and minimum eigenvalue $\lambda_{\min}:=\lambda_{\min}(\tilde\Sigma)\to\infty$ (recovering $\lambda_{\min}=\tilde\sigma_{\min}^2$ when $\tilde\Sigma=\tilde S^2$).
+
+To separate what happens to the kernel from whether input standardisation can fix the predictor, we distinguish two target models:
 \begin{itemize}
-\item \textbf{Setting A (standard covariate shift).} $P_{\rm train}(dy\mid x)=P_{\rm test}(dy\mid x)$ in raw coordinates; the regression function $f_0$ does not depend on the covariate scale.
-\item \textbf{Setting B (scale-equivariant regression).} Under covariance $\Sigma=\Sigma^{1/2}\Sigma^{1/2}$ (or diagonal $S^2$), the response depends on $x$ only through the whitened covariate $u=\Sigma^{-1/2}x$ (resp.\ $u=S^{-1}x$), so $f_{0,\Sigma}(x)=g_0(\Sigma^{-1/2}x)$ for a fixed $g_0\in L^2(\gamma_n)$, where $\gamma_n=\mathcal N(0,I_n)$.
+\item \textbf{Setting A (raw-coordinate target / standard covariate shift).} $P_{\rm train}(dy\mid x)=P_{\rm test}(dy\mid x)$ in raw coordinates: the true regression function $f_0(x)$ is fixed in raw units and does not rescale when the input variance changes. Here, standardising test inputs distorts the target relationship.
+\item \textbf{Setting B (scale-equivariant target).} Under covariance $\Sigma=\Sigma^{1/2}\Sigma^{1/2}$ (or diagonal $S^2$), the response depends on $x$ only through the standardised covariate $u=\Sigma^{-1/2}x$ (resp.\ $u=S^{-1}x$), so $f_{0,\Sigma}(x)=g_0(\Sigma^{-1/2}x)$ for a fixed $g_0\in L^2(\gamma_n)$ with $\gamma_n=\mathcal N(0,I_n)$. Here, the target depends only on relative z-scores, so standardising test inputs preserves the target.
 \end{itemize}
-\Cref{sec:moments} and \cref{sec:energy_lim} concern only the marginal law of $X$ and hold in both settings.
+The kernel-limit and predictor-energy results in \cref{sec:moments} and \cref{sec:energy_lim} (\cref{thm:moments,thm:law,prop:graphs,thm:energy,prop:loewner}) depend only on the marginal law of $X$ and hold in both settings. The asymptotic risk decomposition (\cref{thm:orth,cor:filters}) and our scale-conditioning remedy (\cref{sec:conditioning}) address Setting~B; devising a remedy for Setting~A is beyond the scope of this work, and Setting~A is included in \cref{sec:experiments} solely as a control.
 
 \subsection{Quantum kernel ridge regression}
 For a real kernel $K(x,x')\in[0,1]$ with $K(x,x)=1$, let $\RKHS$ be its RKHS \cite{aronszajn1950}. Given $\{(x_i,y_i)\}_{i=1}^N$ and regularisation $\lambda>0$, the standard (uncentered) QKRR estimator is
@@ -30,12 +32,11 @@ whose first-order optimality conditions are $(\mathbf K+N\lambda I_N)\bm a+\hat 
 \subsection{Nearest-neighbour quadratic IQP kernel}
 For $\alpha>0$, $\beta\ge0$, define the diagonal $n$-qubit IQP feature state
 \begin{equation}
-|\psi(x)\rangle=2^{-n/2}\sum_{z\in\{\pm1\}^n}e^{-i\theta_z(x)}|z\rangle,\qquad \theta_z(x)=\alpha\sum_{j=1}^n x_j z_j+\beta\sum_{j=1}^{n-1}x_j x_{j+1}z_j z_{j+1}.
+|\psi(x)\rangle=2^{-n/2}\sum_{z\in\{\pm1\}^n}e^{-i\theta_z(x)}|z\rangle,\qquad \theta_z(x)=\alpha\sum_{j=1}^n x_j z_j+\beta\sum_{j=1}^{n-1}x_j x_{j+1}z_j z_{j+1},
 \end{equation}
-For $z,w\in\{\pm1\}^n$, set $\xi_{z,w}=\alpha(z-w)\in\R^n$ and let $A_{z,w}$ be the symmetric tridiagonal matrix with zero diagonal and $(A_{z,w})_{j,j+1}=(A_{z,w})_{j+1,j}=\tfrac12(z_j z_{j+1}-w_j w_{j+1})\in\{0,\pm1\}$, so that
+where $z\in\{\pm1\}^n$ indexes computational-basis spin strings. For any pair $z,w\in\{\pm1\}^n$, set $\xi_{z,w}=\alpha(z-w)\in\R^n$ and let $A_{z,w}\in\R^{n\times n}$ be the symmetric tridiagonal matrix with zero diagonal and edge-dependent off-diagonal entries $(A_{z,w})_{j,j+1}=(A_{z,w})_{j+1,j}=\tfrac12(z_j z_{j+1}-w_j w_{j+1})\in\{0,\pm1\}$ encoding the quadratic phase difference. Substituting $|\psi(x)\rangle$ into the fidelity kernel $K(x,x')=|\langle\psi(x)|\psi(x')\rangle|^2$ yields
 \begin{equation}
-\Delta_{z,w}(x):=\theta_z(x)-\theta_w(x)=\xi_{z,w}^\top x+\beta\,x^\top A_{z,w}x,\qquad
-K(x,x')=4^{-n}\sum_{z,w}e^{-i[\Delta_{z,w}(x)-\Delta_{z,w}(x')]}.
+K(x,x')=4^{-n}\sum_{z,w}e^{-i[\Delta_{z,w}(x)-\Delta_{z,w}(x')]},\qquad \Delta_{z,w}(x):=\theta_z(x)-\theta_w(x)=\xi_{z,w}^\top x+\beta\,x^\top A_{z,w}x.
 \label{eq:Kexpansion}
 \end{equation}
-The diagonal terms $z=w$ contribute $2^{-n}$. For $\beta=0$, $K$ reduces to the product kernel $K_{\rm sep}(x,x')=\prod_{j=1}^n\cos^2(\alpha(x_j-x'_j))$.
+In \eqref{eq:Kexpansion}, the $2^n$ diagonal terms $z=w$ satisfy $\Delta_{z,z}\equiv 0$ and contribute a constant $4^{-n}\cdot 2^n = 2^{-n}$ independent of $(x,x')$, which fixes both the RKHS norm of constant functions (\cref{sec:rkhs}) and the random-phase limit of $K$ (\cref{sec:moments}). Separately, when $\beta=0$ there is no entanglement ($|\psi(x)\rangle$ is a product state), and $K$ reduces to the classical separable product kernel $K_{\rm sep}(x,x')=\prod_{j=1}^n\cos^2(\alpha(x_j-x'_j))$.

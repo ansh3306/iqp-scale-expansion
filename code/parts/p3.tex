@@ -1,41 +1,10 @@
 %==============================================================================
 \section{Exact scale-expansion limits of the kernel}\label{sec:moments}
 
-\begin{lemma}[Gaussian quadratic-phase integral]\label{lem:gauss}
-Let $Z\sim\mathcal N(0,I_n)$, $v\in\R^n$, $W\in\R^{n\times n}$ symmetric and $\beta\in\R$. Then
-\[
-\E\,e^{-i(v^\top Z+\beta Z^\top W Z)}=\det(I_n+2i\beta W)^{-1/2}\exp\!\Big(-\tfrac12 v^\top(I_n+2i\beta W)^{-1}v\Big),
-\]
-where $\det(\cdot)^{-1/2}=\prod_k(1+2i\beta\omega_k)^{-1/2}$ uses principal roots over the eigenvalues $\omega_k$ of $W$. In particular,
-\begin{equation}
-\Big|\E\,e^{-i(v^\top Z+\beta Z^\top W Z)}\Big|=\det(I_n+4\beta^2 W^2)^{-1/4}\exp\!\Big(-\tfrac12 v^\top(I_n+4\beta^2 W^2)^{-1}v\Big).
-\label{eq:gauss_modulus}
-\end{equation}
-\end{lemma}
-\begin{proof}
-Write $W=Q\,\diag(\omega)\,Q^\top$ and replace $Z,v$ by $Q^\top Z,Q^\top v$; the integral factorises over coordinates. With $\zeta=1+2i\beta\omega$ ($\operatorname{Re}\zeta=1>0$), completing the square gives $-\tfrac12\zeta t^2-i v_k t=-\tfrac12\zeta(t+i v_k/\zeta)^2-\tfrac12 v_k^2/\zeta$, and the Gaussian integral with complex variance parameter $\zeta$ equals $\zeta^{-1/2}$ (principal branch, by analytic continuation from $\zeta>0$). Since $\operatorname{Re}(1/\zeta)=1/(1+4\beta^2\omega^2)$, taking moduli yields \eqref{eq:gauss_modulus}.
-\end{proof}
+To analyse the moments and asymptotic decay of the IQP kernel under an arbitrary symmetric positive-definite covariance $\tilde\Sigma\succ0$, let $X\sim\mathcal N(0,\tilde\Sigma)$ throughout \cref{sec:moments,sec:energy} and set $\lambda_{\min}:=\lambda_{\min}(\tilde\Sigma)>0$ (with $\lambda_{\min}=\tilde\sigma_{\min}^2$ in the diagonal case $\tilde\Sigma=\tilde S^2=\diag(\tilde\sigma_1^2,\dots,\tilde\sigma_n^2)$). Writing $X=\tilde\Sigma^{1/2}Z$ with $Z\sim\mathcal N(0,I_n)$, any quadratic phase $\xi^\top X+\beta X^\top A X$ becomes $v^\top Z+\beta Z^\top W Z$ with $v=\tilde\Sigma^{1/2}\xi$ and $W=\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}$, so the Gaussian quadratic-phase integral identity (\cref{lem:gauss} in \cref{app:lemmas}) applies directly. Since $A=\tilde\Sigma^{-1/2}W\tilde\Sigma^{-1/2}$ and $s_k(XYU)\le\|X\|_2\,s_k(Y)\,\|U\|_2$ for decreasing singular values $s_k$, these transformed parameters satisfy $s_k(W)\ge\lambda_{\min}s_k(A)$ for every $k$, $\rank(W)=\rank(A)$, and $\|v\|_2^2=\xi^\top\tilde\Sigma\xi\ge\lambda_{\min}\|\xi\|_2^2$.
 
-\paragraph{General Gaussian covariance conventions.} Throughout \cref{sec:moments,sec:energy}, let $X\sim\mathcal N(0,\tilde\Sigma)$ with arbitrary symmetric positive-definite covariance $\tilde\Sigma\succ0$ and minimum eigenvalue $\lambda_{\min}:=\lambda_{\min}(\tilde\Sigma)>0$. Writing $X=\tilde\Sigma^{1/2}Z$ with $Z\sim\mathcal N(0,I_n)$, any quadratic phase $\xi^\top X+\beta X^\top A X$ equals $(\tilde\Sigma^{1/2}\xi)^\top Z+\beta Z^\top(\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2})Z$, so \cref{lem:gauss} applies with $v=\tilde\Sigma^{1/2}\xi$ and $W=\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}$. Because $A=\tilde\Sigma^{-1/2}W\tilde\Sigma^{-1/2}$ and $s_k(XYU)\le\|X\|_2\,s_k(Y)\,\|U\|_2$ for decreasing singular values $s_k$, we have $s_k(\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2})\ge\lambda_{\min}s_k(A)$ for every $k$, $\rank(W)=\rank(A)$, and $\|v\|_2^2=\xi^\top\tilde\Sigma\xi\ge\lambda_{\min}\|\xi\|_2^2$. In the diagonal case $\tilde\Sigma=\tilde S^2=\diag(\tilde\sigma_1^2,\dots,\tilde\sigma_n^2)$, $\lambda_{\min}=\tilde\sigma_{\min}^2$.
 
-\begin{lemma}[Rank and integer-determinant bound]\label{lem:sv}
-Let $A\in\R^{n\times n}$ be a nonzero symmetric matrix with zero diagonal ($n\ge2$), $\tilde\Sigma\succ0$ with $\lambda_{\min}=\lambda_{\min}(\tilde\Sigma)$, and $W=\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}$. Then:
-\begin{enumerate}
-\item $r:=\rank(A)\ge2$.
-\item If in addition $A\in\Z^{n\times n}$, then for every $\beta>0$,
-\[
-\det(I_n+4\beta^2 W^2)^{-1/4}\ \le\ \big(1+4\beta^2\lambda_{\min}^2\big)^{-r/4}\ \le\ \big(1+4\beta^2\lambda_{\min}^2\big)^{-1/2}.
-\]
-\end{enumerate}
-\end{lemma}
-\begin{proof}
-(1) A nonzero symmetric matrix with $\Tr(A)=0$ has eigenvalues of both signs, so $r\ge2$.
-(2) Let $\mu_1,\dots,\mu_r$ be the nonzero eigenvalues of $A$ (so $s_j(A)=|\mu_j|$). Since $A\in\Z^{n\times n}$, its characteristic polynomial $\det(tI_n-A)=t^{n-r}\prod_{j=1}^r(t-\mu_j)$ lies in $\Z[t]$, so the coefficient $(-1)^r\prod_{j=1}^r\mu_j$ is a nonzero integer; hence $\prod_{j=1}^r s_j(A)^2\ge1$. Using $s_j(W)\ge\lambda_{\min}s_j(A)$ for $1\le j\le r$ and applying Jensen's inequality to the strictly increasing convex function $h(t)=\ln(1+4\beta^2\lambda_{\min}^2 e^t)$ at $t_j=\ln(s_j(A)^2)$ yields
-\[
-\ln\det(I_n+4\beta^2 W^2)\ge\sum_{j=1}^r h(t_j)\ge r\,h\!\Big(\frac1r\sum_{j=1}^r t_j\Big)\ge r\ln\big(1+4\beta^2\lambda_{\min}^2\big).
-\]
-Raising to the $-1/4$ power and using $r\ge2$ gives both inequalities.
-\end{proof}
+Whenever the quadratic phase matrix $A$ is nonzero and integer-valued, the determinant factor in \cref{lem:gauss} decays at least as $(1+4\beta^2\lambda_{\min}^2)^{-1/2}$ (\cref{lem:sv} in \cref{app:lemmas}); consequently, only configurations where the total phase vanishes identically survive as $\lambda_{\min}\to\infty$. To isolate these surviving terms in the second moment of $K(X,x_i)$, we introduce the stationary set below.
 
 For $z,w,p,q\in\{\pm1\}^n$ define $\xi=\alpha(z-w+p-q)$ and $A=A_{z,w}+A_{p,q}$ (entries in $\{-2,\dots,2\}$), and the \emph{stationary set}
 \begin{equation}
@@ -43,6 +12,8 @@ For $z,w,p,q\in\{\pm1\}^n$ define $\xi=\alpha(z-w+p-q)$ and $A=A_{z,w}+A_{p,q}$ 
 \{(z,w,p,q):\,z-w+p-q=0\ \text{and}\ A_{z,w}+A_{p,q}=0\}, &\beta>0.\end{cases}
 \label{eq:Qset}
 \end{equation}
+
+Combining \eqref{eq:Qset} with the Gaussian decay bounds (\cref{lem:gauss,lem:sv} in \cref{app:lemmas}), the following theorem establishes the exact limiting first and second moments of $K(X,x_i)$ under scale expansion, their $n$-independent convergence rates, and the exact cardinality of $\Qset(\beta)$.
 
 \begin{theorem}[Exact scale-expansion limits]\label{thm:moments}
 Let $\alpha>0$, $x_i\in\R^n$ be fixed and $X\sim\mathcal N(0,\tilde\Sigma)$ with $\tilde\Sigma\succ0$ and $\lambda_{\min}=\lambda_{\min}(\tilde\Sigma)$.
@@ -88,6 +59,7 @@ T=\begin{pmatrix}1&1&1\\1&1&0\\1&0&1\end{pmatrix}.
 The eigenvalues of $T$ are $1,1\pm\sqrt2$; the eigenvalue-$1$ eigenvector $(0,1,-1)^\top$ is orthogonal to $\mathbf 1$, yielding the closed form and recurrence $q_n=4q_{n-1}+4q_{n-2}$. The lower bound follows from $(\mathcal C_0\cup\mathcal C_A)^n\cup(\mathcal C_0\cup\mathcal C_B)^n\subseteq\Qset(\beta)$ with intersection $\mathcal C_0^n$ of size $2^n$; the upper bound is $\Qset(\beta)\subseteq\Qset(0)$.
 \end{proof}
 
+Evaluating the full QKRR predictor $\hat f(X)$ requires the joint asymptotic distribution of the entire test-kernel vector $(K(X,x_1),\dots,K(X,x_N))$, not merely single-point moments. The next theorem establishes this joint weak-convergence limit via uniform random phases on the torus $\Tor^{2n-1}$.
 \begin{theorem}[Random-phase limit law]\label{thm:law}
 Let $\alpha>0$, $\beta>0$, $n\ge2$, and set $\zeta(z)=(z_1,\dots,z_n,\,z_1 z_2,\dots,z_{n-1}z_n)\in\{\pm1\}^{2n-1}$,
 \[
@@ -115,10 +87,12 @@ The limit $\Kinf=F(\Omega)$ is a non-degenerate random-phase variable with $\Var
 @@T_HAAR@@
 
 \begin{remark}[Scale requirements, relative accuracy and non-commuting limits]\label{rem:joint}
-\Cref{thm:moments} certifies an absolute first- or second-moment error $\varepsilon$ for every $n\ge2$ once $\lambda_{\min}\ge\max\{1/(2\beta\varepsilon),\,\ln(1/\varepsilon)/(2\alpha^2)\}$ (with $2n\alpha^2$ for the first moment), with no $n$-dependence. Obtaining relative accuracy $\delta$ directly from the term-by-term union bound sets $\varepsilon=\delta|\Qset(\beta)|/16^n$ and therefore requires $\lambda_{\min}$ exponential in $n$. However, exact finite-scale evaluation of $\E_{X,x_i}[K(X,x_i)^2]$ ($x_i\sim\mathcal N(0,I_n)$, $\alpha=0.5$, $\beta=0.25$) for $n=2,\dots,6$ yields $(\E K^2/(|\Qset|/16^n)-1)\beta\lambda_{\min}\approx 1.08,1.80,2.01,2.49,2.97$ at $\tilde\sigma=80$, consistent with a polynomial relative-error scaling $O(n/(\beta\lambda_{\min}))$ driven by single-bond rank-$2$ defects (whose $\xi=0$ multiplicity relative to $|\Qset(\beta)|$ grows linearly in $n$); proving this polynomial relative-error bound for general $n$ remains open. Furthermore, the limits $\beta\downarrow0$ and $\lambda_{\min}\to\infty$ do not commute: $\lim_{\beta\downarrow0}\lim_{\lambda_{\min}\to\infty}\E K^2=|\Qset(\beta)|/16^n<(3/8)^n=\lim_{\lambda_{\min}\to\infty}\E K^2|_{\beta=0}$ for all $n\ge2$, with bond angles equidistributing once $\beta\lambda_{\min}\gg1$ (\cref{tab:cross}).
+\Cref{thm:moments} certifies an absolute first- or second-moment error $\varepsilon$ for every $n\ge2$ once $\lambda_{\min}\ge\max\{1/(2\beta\varepsilon),\,\ln(1/\varepsilon)/(2\alpha^2)\}$ (with $2n\alpha^2$ for the first moment), independent of $n$. Obtaining relative accuracy $\delta$ directly from the term-by-term union bound sets $\varepsilon=\delta|\Qset(\beta)|/16^n$, which requires $\lambda_{\min}$ exponential in $n$. However, exact finite-scale evaluation of $\E_{X,x_i}[K(X,x_i)^2]$ for $x_i\sim\mathcal N(0,I_n)$, $\tilde\Sigma=\tilde\sigma^2 I_n$ ($\tilde\sigma=80$, $\lambda_{\min}=\tilde\sigma^2$), $\alpha=0.5$, and $\beta=0.25$ across $n=2,\dots,6$ yields $(\E K^2/(|\Qset(\beta)|/16^n)-1)\beta\lambda_{\min}\approx 1.08,1.80,2.01,2.49,2.97$. This matches a polynomial relative-error scaling $O(n/(\beta\lambda_{\min}))$ driven by single-bond rank-$2$ defects, whose $\xi=0$ multiplicity relative to $|\Qset(\beta)|$ grows linearly in $n$; proving this polynomial bound for general $n$ remains open. Furthermore, the limits $\beta\downarrow0$ and $\lambda_{\min}\to\infty$ do not commute: $\lim_{\beta\downarrow0}\lim_{\lambda_{\min}\to\infty}\E K^2=|\Qset(\beta)|/16^n<(3/8)^n=\lim_{\lambda_{\min}\to\infty}\E K^2|_{\beta=0}$ for all $n\ge2$, with bond angles equidistributing once $\beta\lambda_{\min}\gg1$ (\cref{tab:cross}).
 \end{remark}
 
 \subsection{General interaction graphs and the Widom--Rowlinson count}\label{sec:graphs}
+
+The preceding results focused on the nearest-neighbour path, where the limiting second moment departs exponentially from the Haar-random baseline (\cref{rem:haar}). To determine whether this departure is inherent to fixed-depth IQP circuits or driven specifically by interaction locality, we extend the scale-expansion analysis to arbitrary two-qubit interaction topologies.
 Let $G=([n],E)$ be any simple graph and set $\theta_z(x)=\alpha\sum_j x_j z_j+\beta\sum_{\{j,k\}\in E}x_j x_k z_j z_k$. Because every nonzero symmetric zero-diagonal matrix has rank $\ge2$ (\cref{lem:sv}(1)), \cref{thm:law} extends verbatim to $K_G(x,x')=F_G(\Theta_G(x)-\Theta_G(x'))$ on $\Tor^{n+|E|}$; moreover, because \cref{lem:sv}(2) holds for arbitrary symmetric integer zero-diagonal matrices, the $n$-independent non-asymptotic bounds of \cref{thm:moments}(b)--(c) also hold for $K_G$ on every simple graph $G$ (replacing $e^{-2n\alpha^2\lambda_{\min}}$ by $e^{-2\alpha^2\lambda_{\min}}$ in (b) if $G$ is disconnected), with stationary set
 \[
 \Qset(G)=\Big\{(z,w,p,q):\ z-w+p-q=0,\ \ z_j z_k-w_j w_k+p_j p_k-q_j q_k=0\ \ \forall\{j,k\}\in E\Big\}.

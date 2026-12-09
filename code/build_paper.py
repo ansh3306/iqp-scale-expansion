@@ -488,7 +488,7 @@ names = {"Tikhonov": "Tikhonov (static QKRR)", "trunc-Tik k=60": "TT, $k=60$", "
          "TSVD tau=1e-3": "TSVD, $\\tau=10^{-3}$", "TSVD tau=1e-2": "TSVD, $\\tau=10^{-2}$"}
 for f_ in ("0.01", "0.001", "0.0001", "1e-06", "1e-08"):
     names[f"DSD floor={f_}"] = f"DSD, floor $10^{{{int(round(np.log10(float(f_))))}}}$"
-L = ["\\begin{table}[tbp]", "\\centering\\small\\setlength{\\tabcolsep}{4pt}", "\\resizebox{\\linewidth}{!}{\\begin{tabular}{lccccc}", "\\toprule",
+L = ["\\begin{table}[!htbp]", "\\centering\\small\\setlength{\\tabcolsep}{4pt}", "\\resizebox{\\linewidth}{!}{\\begin{tabular}{lccccc}", "\\toprule",
      "Filter & ID MSE & OOD MSE & $\\Delta$ OOD vs.\\ Tikhonov [95\\% interval] & Holm $p$ & $\\bm a^\\top\\Ginf\\bm a$ \\\\", "\\midrule"]
 for k, v in rowsF.items():
     dd = "--" if k == "Tikhonov" else f"${f3(v['d_ood'])}$ $[{f3(v['lo'])},\\,{f3(v['hi'])}]$"

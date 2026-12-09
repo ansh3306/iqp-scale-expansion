@@ -18,8 +18,72 @@
 I thank Dr.\ Subhankar Mishra (School of Computer Sciences, NISER) for instructing the Machine Learning course (CS460) under which this project was conducted and for his guidance throughout the semester, and Dr.\ Ujjal Das (School of Mathematical Sciences, NISER) for generously investing his time to check the mathematical proofs. All remaining errors and omissions (if any) are solely my responsibility.
 
 \appendix
+
+\section{Supporting technical lemmas}\label{app:lemmas}
+
+\begin{lemma}[Exponentials of distinct polynomial phases]\label{lem:indep}
+Let $P_1,\dots,P_m$ be pairwise distinct real polynomials on $\R^n$ without constant term, and let $p_1,\dots,p_m$ be complex polynomials such that $\sum_{k=1}^m p_k(x)e^{iP_k(x)}=0$ for all $x\in\R^n$. Then $p_k\equiv0$ for every $k$. In particular, $\{e^{iP_k}\}_{k=1}^m$ is linearly independent over $\C$.
+\end{lemma}
+\begin{proof}
+We induct on $m$; the case $m=1$ is immediate since $e^{iP_1(x)}\ne0$. Suppose $m\ge2$. If $p_1\equiv0$, the claim follows directly from the induction hypothesis; assume $p_1\not\equiv0$ and let $d_1=\deg p_1\ge0$. Dividing by $e^{iP_1(x)}$ yields
+\[
+p_1(x)+\sum_{k=2}^m p_k(x)\,e^{iQ_k(x)}=0,\qquad Q_k:=P_k-P_1.
+\]
+Each $Q_k$ is a nonzero real polynomial without constant term, hence nonconstant, so $\{v\in\R^n:\partial_v Q_k\equiv0\}$ is a proper linear subspace of $\R^n$. Since $\R^n$ is not a finite union of proper subspaces, there exists $v\in\R^n$ such that $\partial_v Q_k\not\equiv0$ for all $k\ge2$. For each $k\ge2$, define the differential operator $D_k q:=\partial_v q+i q\,\partial_v Q_k$ on polynomials, so that $\partial_v(q\,e^{iQ_k})=(D_k q)\,e^{iQ_k}$. If $q\not\equiv0$, then $\deg(\partial_v q)<\deg q\le\deg(q\,\partial_v Q_k)$ (using $\deg 0=-\infty$, and noting that $\deg(\partial_v Q_k)\ge0$ even when $Q_k$ is linear), so the leading homogeneous part of $D_k q$ is nonzero and $D_k q\not\equiv0$. By induction on $r\ge1$, $q\not\equiv0$ implies $D_k^r q\not\equiv0$. Applying $\partial_v^{d_1+1}$ annihilates $p_1$ (as $\partial_v$ strictly lowers degree) and yields
+\[
+\sum_{k=2}^m \big(D_k^{d_1+1} p_k\big)(x)\,e^{iQ_k(x)}=0,
+\]
+a relation with $m-1$ pairwise distinct phases without constant term. By the induction hypothesis, $D_k^{d_1+1}p_k\equiv0$ for all $k\ge2$, whence $p_k\equiv0$ for all $k\ge2$, and therefore $p_1\equiv0$, a contradiction.
+\end{proof}
+
+\begin{lemma}[Gaussian quadratic-phase integral]\label{lem:gauss}
+Let $Z\sim\mathcal N(0,I_n)$, $v\in\R^n$, $W\in\R^{n\times n}$ symmetric and $\beta\in\R$. Then
+\[
+\E\,e^{-i(v^\top Z+\beta Z^\top W Z)}=\det(I_n+2i\beta W)^{-1/2}\exp\!\Big(-\tfrac12 v^\top(I_n+2i\beta W)^{-1}v\Big),
+\]
+where $\det(\cdot)^{-1/2}=\prod_k(1+2i\beta\omega_k)^{-1/2}$ uses principal roots over the eigenvalues $\omega_k$ of $W$. In particular,
+\begin{equation}
+\Big|\E\,e^{-i(v^\top Z+\beta Z^\top W Z)}\Big|=\det(I_n+4\beta^2 W^2)^{-1/4}\exp\!\Big(-\tfrac12 v^\top(I_n+4\beta^2 W^2)^{-1}v\Big).
+\label{eq:gauss_modulus}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $W=Q\,\diag(\omega)\,Q^\top$ and replace $Z,v$ by $Q^\top Z,Q^\top v$; the integral factorises over coordinates. With $\zeta=1+2i\beta\omega$ ($\operatorname{Re}\zeta=1>0$), completing the square gives $-\tfrac12\zeta t^2-i v_k t=-\tfrac12\zeta(t+i v_k/\zeta)^2-\tfrac12 v_k^2/\zeta$, and the Gaussian integral with complex variance parameter $\zeta$ equals $\zeta^{-1/2}$ (principal branch, by analytic continuation from $\zeta>0$). Since $\operatorname{Re}(1/\zeta)=1/(1+4\beta^2\omega^2)$, taking moduli yields \eqref{eq:gauss_modulus}.
+\end{proof}
+
+\begin{lemma}[Rank and integer-determinant bound]\label{lem:sv}
+Let $A\in\R^{n\times n}$ be a nonzero symmetric matrix with zero diagonal ($n\ge2$), $\tilde\Sigma\succ0$ with $\lambda_{\min}=\lambda_{\min}(\tilde\Sigma)$, and $W=\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}$. Then:
+\begin{enumerate}
+\item $r:=\rank(A)\ge2$.
+\item If in addition $A\in\Z^{n\times n}$, then for every $\beta>0$,
+\[
+\det(I_n+4\beta^2 W^2)^{-1/4}\ \le\ \big(1+4\beta^2\lambda_{\min}^2\big)^{-r/4}\ \le\ \big(1+4\beta^2\lambda_{\min}^2\big)^{-1/2}.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) A nonzero symmetric matrix with $\Tr(A)=0$ has eigenvalues of both signs, so $r\ge2$.
+(2) Let $\mu_1,\dots,\mu_r$ be the nonzero eigenvalues of $A$ (so $s_j(A)=|\mu_j|$). Since $A\in\Z^{n\times n}$, its characteristic polynomial $\det(tI_n-A)=t^{n-r}\prod_{j=1}^r(t-\mu_j)$ lies in $\Z[t]$, so the coefficient $(-1)^r\prod_{j=1}^r\mu_j$ is a nonzero integer; hence $\prod_{j=1}^r s_j(A)^2\ge1$. Using $s_j(W)\ge\lambda_{\min}s_j(A)$ for $1\le j\le r$ and applying Jensen's inequality to the strictly increasing convex function $h(t)=\ln(1+4\beta^2\lambda_{\min}^2 e^t)$ at $t_j=\ln(s_j(A)^2)$ yields
+\[
+\ln\det(I_n+4\beta^2 W^2)\ge\sum_{j=1}^r h(t_j)\ge r\,h\!\Big(\frac1r\sum_{j=1}^r t_j\Big)\ge r\ln\big(1+4\beta^2\lambda_{\min}^2\big).
+\]
+Raising to the $-1/4$ power and using $r\ge2$ gives both inequalities.
+\end{proof}
+
+\begin{lemma}[Oscillatory integrals against Gaussian-integrable functions]\label{lem:rl}
+Let $g\in L^1(\gamma_n)$, $\xi\in\R^n$ and $A\in\R^{n\times n}$ be symmetric with zero diagonal, $(\xi,A)\ne(0,0)$. For every $\beta>0$, $\E\big[g(Z)\,e^{-i(\tilde\Sigma^{1/2}\xi)^\top Z-i\beta Z^\top\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}Z}\big]\to0$ as $\lambda_{\min}(\tilde\Sigma)\to\infty$.
+\end{lemma}
+\begin{proof}
+Since the exponential has unit modulus, the set of $g\in L^1(\gamma_n)$ satisfying the limit is closed in $L^1(\gamma_n)$. Because polynomials are dense in $L^2(\gamma_n)$, $L^2(\gamma_n)$ is dense in $L^1(\gamma_n)$, and $\|\cdot\|_{L^1(\gamma_n)}\le\|\cdot\|_{L^2(\gamma_n)}$, polynomials are dense in $L^1(\gamma_n)$; it suffices to verify monomials $Z^\kappa$. Set $W=\tilde\Sigma^{1/2}A\tilde\Sigma^{1/2}$, $v=\tilde\Sigma^{1/2}\xi$, $Q_W=(I+2i\beta W)^{-1}$, $D=\det(I+2i\beta W)^{-1/2}$, and $\chi(v)=\E e^{-i(v^\top Z+\beta Z^\top W Z)}=D\exp(-\frac12 v^\top Q_W v)$ (\cref{lem:gauss}). Since $Z^\kappa\in L^1(\gamma_n)$, dominated convergence allows differentiating under the expectation: $\E[Z^\kappa e^{-i(v^\top Z+\beta Z^\top W Z)}]=(i\partial_v)^\kappa\chi(v)$, which equals $\chi(v)$ times a polynomial of degree $|\kappa|$ in the entries of $Q_W v$ and $Q_W$. As $\|Q_W\|_2\le1$ (so $|(Q_W)_{jk}|\le1$) and $\|Q_W v\|_2^2=v^\top(I+4\beta^2 W^2)^{-1}v=\operatorname{Re}(v^\top Q_W v)$, we obtain $|\E[Z^\kappa e^{-i(\cdots)}]|\le C_\kappa(1+\|Q_W v\|_2)^{|\kappa|}e^{-\|Q_W v\|_2^2/2}|D|\le C'_\kappa|D|$. If $A\ne0$, then $|D|=\det(I+4\beta^2 W^2)^{-1/4}\to0$ as in \cref{thm:law}; if $A=0$, then $\xi\ne0$, $Q_W=I$, $|D|=1$ and $\|Q_W v\|_2\ge\lambda_{\min}^{1/2}\|\xi\|_2\to\infty$, so $(1+t)^{|\kappa|}e^{-t^2/2}\to0$.
+\end{proof}
+
+
+
+
+
 \crefalias{section}{appendix}
 \section{Additional filter sensitivity and legacy baselines}\label{app:filters}
+
 In addition to Tikhonov QKRR and Truncated Tikhonov (TT), we evaluated two further post-hoc spectral filters on the static QKRR Gram matrix: (i) the non-contractive conventional TSVD pseudo-inverse $\tilde\varphi_m=\hat\mu_m^{-1}\mathbb 1(\hat\mu_m>\tau)$ \cite{hansen1998}, and (ii) \emph{differential spectral damping} (DSD), a contractive heuristic $\tilde\varphi_m=(\hat\mu_m+\lambda/\rho_m^2)^{-1}$ with $\rho_m=\min\{1,\max\{\hat\delta_m/\hat\mu_1,\rho_{\min}\}\}$ and spectral gaps $\hat\delta_m=\min_{j\ne m}|\hat\mu_m-\hat\mu_j|$ motivated by the Davis--Kahan $\sin\Theta$ bound \cite{davis1970}. \Cref{tab:filt} reports sensitivity across thresholds $\tau$ and floors $\rho_{\min}$ on Setting~1 (@@NSEED@@ seeds). DSD degrades OOD MSE by @@pdm_dsd_vs_static_ood@@ across all floors (0/40 wins; only @@GAPFRAC@@\% of normalised gaps fall below $10^{-4}$), and worsens Setting~2 OOD MSE by @@S2_DSD@@ (from @@S2_OOD@@ to @@S2_DSD_OOD@@). Conventional TSVD changes OOD MSE by at most @@TSVDMAX@@\%, and the asymptotic energies $\bm a^\top\Ginf\bm a$ of all tested filters stay in $[@@FSMIN@@,@@FSMAX@@]$ against @@FSTIK@@ for Tikhonov. For reference, standardised linear ridge regression ($\alpha_{\rm ridge}=1$) attains ID/OOD MSE $@@id_rg@@/@@ood_rg@@$ on Setting~1 (where $\E[u_k g_0(u)]=0$ by parity, so the optimal linear predictor is constant) and $@@S2_RG_ID@@/@@S2_RG_OOD@@$ on Setting~2.
 
 @@T_FILT@@
