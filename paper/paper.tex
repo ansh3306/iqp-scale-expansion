@@ -858,6 +858,10 @@ HGBT (std.) $-$ Adaptive (2D CV, int.), OOD & $-0.016$ & $[-0.027,\,-0.004]$ & 2
 \section*{Acknowledgements}
 I thank Dr.\ Subhankar Mishra (School of Computer Sciences, NISER) for instructing the Machine Learning course (CS460) under which this project was conducted and for his guidance throughout the semester, and Dr.\ Ujjal Das (School of Mathematical Sciences, NISER) for generously investing his time to check the mathematical proofs. All remaining errors and omissions (if any) are solely my responsibility.
 
+
+\paragraph{Formal verification.}
+The core algebraic, combinatorial, spectral, Gaussian oscillatory-integral, and risk-decomposition machinery underlying our main results is machine-checked in Lean~4 (13 modules, 76 theorems, zero \texttt{sorry}s, relying only on standard Lean axioms). Certain structural links---such as deriving the singular-value comparison from $W = \tilde\Sigma^{1/2} A \tilde\Sigma^{1/2}$ and abstract RKHS trace bounds---are stated as explicit hypotheses in the formalized theorems rather than constructed from primitive probability spaces. The Lean~4 development is available in the accompanying repository.
+
 \appendix
 
 \section{Supporting technical lemmas}\label{app:lemmas}
